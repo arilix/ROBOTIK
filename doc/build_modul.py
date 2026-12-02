@@ -250,7 +250,7 @@ def formula(text):
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(22)
 r=p.add_run('MODUL PEMBELAJARAN'); r.bold=True; r.font.name='Liberation Serif'; r.font.size=Pt(21); r.font.color.rgb=RGBColor.from_string(NAVY.replace('#',''))
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(3)
-r=p.add_run('ROBOT MOBILE 4 RODA'); r.bold=True; r.font.name='Liberation Serif'; r.font.size=Pt(20); r.font.color.rgb=RGBColor.from_string('111111')
+r=p.add_run('ROBOT MOBILE'); r.bold=True; r.font.name='Liberation Serif'; r.font.size=Pt(20); r.font.color.rgb=RGBColor.from_string('111111')
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(2)
 r=p.add_run('ESP32  •  L298N  •  IMU MPU  •  ULTRASONIC  •  ROS 2'); r.bold=True; r.font.name='Liberation Sans'; r.font.size=Pt(10); r.font.color.rgb=RGBColor.from_string(BLUE.replace('#',''))
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(15); p.paragraph_format.space_after=Pt(5)
