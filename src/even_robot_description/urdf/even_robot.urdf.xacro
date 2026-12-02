@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="even_robot">
+  <xacro:property name="wheel_radius" value="0.065"/>
+  <xacro:property name="wheel_width" value="0.035"/>
+  <material name="blue"><color rgba="0.08 0.28 0.62 1"/></material>
+  <material name="black"><color rgba="0.08 0.08 0.09 1"/></material>
+  <material name="orange"><color rgba="0.95 0.34 0.08 1"/></material>
+
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <visual><geometry><box size="0.38 0.30 0.12"/></geometry><material name="blue"/></visual>
+    <collision><geometry><box size="0.38 0.30 0.12"/></geometry></collision>
+    <inertial><mass value="4.0"/><inertia ixx="0.025" ixy="0" ixz="0" iyy="0.035" iyz="0" izz="0.05"/></inertial>
+  </link>
+  <joint name="base_joint" type="fixed"><parent link="base_footprint"/><child link="base_link"/><origin xyz="0 0 0.14"/></joint>
+
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_link">
+      <visual><origin rpy="${pi/2} 0 0"/><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry><material name="black"/></visual>
+      <collision><origin rpy="${pi/2} 0 0"/><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry></collision>
+      <inertial><mass value="0.35"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
+    </link>
+    <joint name="${name}_joint" type="continuous"><parent link="base_link"/><child link="${name}_link"/><origin xyz="${x} ${y} -0.075"/><axis xyz="0 1 0"/></joint>
+  </xacro:macro>
+  <xacro:wheel name="front_left_wheel" x="0.13" y="0.16"/>
+  <xacro:wheel name="rear_left_wheel" x="-0.13" y="0.16"/>
+  <xacro:wheel name="front_right_wheel" x="0.13" y="-0.16"/>
+  <xacro:wheel name="rear_right_wheel" x="-0.13" y="-0.16"/>
+
+  <link name="imu_link"><visual><geometry><box size="0.035 0.03 0.012"/></geometry><material name="orange"/></visual><inertial><mass value="0.02"/><inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/></inertial></link>
+  <joint name="imu_joint" type="fixed"><parent link="base_link"/><child link="imu_link"/><origin xyz="0 0 0.065"/></joint>
+  <link name="ultrasonic_link"><visual><geometry><box size="0.04 0.045 0.025"/></geometry><material name="orange"/></visual><inertial><mass value="0.03"/><inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/></inertial></link>
+  <joint name="ultrasonic_joint" type="fixed"><parent link="base_link"/><child link="ultrasonic_link"/><origin xyz="0.20 0 0.02"/></joint>
+</robot>

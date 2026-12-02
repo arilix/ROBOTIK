@@ -1,0 +1,15 @@
+# ROS 2 / colcon generated output
+/build/
+/install/
+/log/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Local secrets
+firmware/esp32/secrets.h
+
+# Arduino build output
+firmware/esp32/build/
+firmware/esp32/.pio/
