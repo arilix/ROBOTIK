@@ -1,6 +1,8 @@
-# Firmware ESP32
+# Firmware Lanjutan: Wi-Fi, 2 L298N, IMU
 
-Sketch Arduino untuk ESP32 dengan micro-ROS lewat Wi-Fi, dua L298N, IMU berregister MPU6050, dan satu ultrasonic trigger/echo. Penjelasan cara kerjanya ada di [doc/firmware-esp32.md](../../doc/firmware-esp32.md).
+> Varian lanjutan. Firmware utama robot ada di [../../mobile_robot_ros](../../mobile_robot_ros/mobile_robot_ros.ino) dan memakai wiring berbeda (1 L298N, USB Serial). Pin dan topic di bawah hanya berlaku untuk varian ini. Wiring varian ini: setiap motor satu kanal, jadi dua L298N.
+
+Sketch Arduino untuk ESP32 dengan micro-ROS lewat Wi-Fi, dua L298N, IMU berregister MPU6050, dan satu ultrasonic trigger/echo. Penjelasan cara kerjanya ada di [doc/firmware-esp32.md](../../../doc/firmware-esp32.md).
 
 ## Asumsi
 
@@ -30,7 +32,7 @@ Firmware belum pernah dikompilasi di board fisik, jadi periksa kecocokan API dan
 | Motor kanan depan EN / IN1 / IN2 | 32 / 33 / 18 |
 | Motor kanan belakang EN / IN1 / IN2 | 19 / 23 / 13 |
 
-Ini pin contoh. Sesuaikan dengan board Anda lewat struct motor dan konstanta di awal sketch, dan hindari pin strapping atau pin flash. Lepas jumper ENA/ENB agar enable L298N menerima PWM. Wiring lengkap ada di [doc/wiring-esp32-l298n.md](../../doc/wiring-esp32-l298n.md). Intinya:
+Ini pin contoh. Sesuaikan dengan board Anda lewat struct motor dan konstanta di awal sketch, dan hindari pin strapping atau pin flash. Lepas jumper ENA/ENB agar enable L298N menerima PWM. Wiring lengkap ada di [doc/wiring-esp32-l298n.md](../../../doc/wiring-esp32-l298n.md). Intinya:
 
 - satukan semua ground,
 - daya motor dari baterai sendiri, bukan dari ESP32,

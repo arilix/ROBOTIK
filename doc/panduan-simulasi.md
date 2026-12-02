@@ -1,4 +1,6 @@
-# Panduan Menjalankan Simulasi
+# Simulasi Gazebo (Bahan Lanjutan)
+
+Simulasi ini berdiri sendiri dan tidak memakai topic robot utama (`/ultrasonic_distance`). Sensor dan odometri berada di Gazebo Transport: `/imu/data`, `/ultrasonic/range` (meter), dan `/model/even_robot/odometry`. Untuk menjalankan robot fisik, lihat [panduan-menjalankan-robot.md](panduan-menjalankan-robot.md). Simulator RViz2 (`robot_simulator.py`) yang disebut di panduan acuan tidak termasuk di repositori ini.
 
 ## Build
 
@@ -64,4 +66,4 @@ Saat robot mendekati dinding, nilai `/ultrasonic/range` mengecil. Pada 0,55 m at
 - RViz2 belum menampilkan posisi live dari Gazebo.
 - Roda simulasi ideal; PWM dan dinamika L298N belum dimodelkan.
 - Satu ray ultrasonic hanya mengawasi arah depan.
-- Firmware ESP32 tersedia sebagai prototipe, tetapi belum diuji di hardware fisik.
+- Firmware utama memakai topic berbeda dari simulasi ini, jadi keduanya tidak saling terhubung.

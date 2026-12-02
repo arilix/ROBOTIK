@@ -1,35 +1,39 @@
-# Pemanfaatan IMU dan Sensor Ultrasonic
+# Sensor Ultrasonic dan IMU
 
-## IMU
+Ultrasonic adalah sensor utama robot ini. IMU tidak dipakai pada rancangan utama, dan dibahas di bagian akhir sebagai bahan lanjutan.
 
-IMU memberi dua jenis data: kecepatan sudut dari gyroscope dan percepatan dari accelerometer. Gyro sumbu vertikal memberi tahu seberapa cepat robot berputar. Menjumlahkannya terhadap waktu menghasilkan yaw, tetapi karena gyro selalu punya bias kecil, yaw lama-lama melenceng (drift). Contoh: bias 0,5°/detik berarti penyimpangan 30° dalam satu menit meski robot diam. Karena itu gyro dikalibrasi saat robot diam (firmware mengambil 400 sampel di awal) dan tanda sumbunya perlu dicek.
+## Ultrasonic HC-SR04
 
-Posisi X/Y tidak bisa diambil dari IMU. Percepatan harus diintegrasikan dua kali, dan offset 0,05 m/s² saja sudah menghasilkan sekitar 2,5 m kesalahan setelah 10 detik. Di simulasi, posisi berasal dari odometri roda Gazebo, bukan dari IMU. Di hardware tanpa encoder, jarak dan posisi hanya perkiraan kasar.
+ESP32 memberi pulsa sekitar 10 µs ke TRIG. Sensor memancarkan gelombang ultrasonik, dan pin ECHO tetap HIGH selama menunggu pantulan. Lama ECHO HIGH adalah waktu pulang-pergi, jadi:
 
-Membaca IMU di simulasi:
-
-```bash
-gz topic -e -t /imu/data
+```text
+jarak (cm) = t (µs) × 0,034 / 2
 ```
 
-## Ultrasonic
+Contoh: t = 1470 µs → ≈ 25 cm (batas aman). `pulseIn` menunggu paling lama 30 ms (≈ 5 m); bila tidak ada pantulan, firmware melaporkan −1. Pembacaan dikirim ke `/ultrasonic_distance` (`std_msgs/Float32`, cm) 10 kali per detik.
 
-Sensor mengukur waktu pulang-pergi gelombang suara, lalu jaraknya `d = c × Δt / 2` (c ≈ 343 m/s). Waktu 3,2 ms berarti sekitar 0,55 m, tepat ambang berhenti robot.
+Hal yang memengaruhi hasil: permukaan miring memantulkan suara ke arah lain, bahan lunak menyerapnya, dan sensor hanya melihat sektor sempit di depan. Karena itu ECHO −1 dan "tidak ada benda" tidak bisa dibedakan, dan node memperlakukan −1 sebagai kondisi berhenti.
 
-Di simulasi, sensor ini berupa satu ray yang menghadap ke depan, dengan rentang 0,02–4 m pada 10 Hz. Ini pendekatan sederhana, bukan model akustik, jadi sudut dan bahan permukaan nyata bisa membuat hasil hardware berbeda.
+ECHO bertegangan 5 V, sehingga wajib diturunkan ke 3,3 V sebelum GPIO 35: ECHO → 1 kΩ → GPIO 35, dan titik itu → 2 kΩ → GND (5 × 2/3 ≈ 3,3 V).
 
-```bash
-gz topic -e -t /ultrasonic/range
-```
-
-Teleop menghentikan perintah maju pada jarak 0,55 m atau kurang, dan juga bila data hilang atau terlalu lama. Angka 0,55 m hanya nilai awal. Jarak aman yang sebenarnya bergantung pada kecepatan, bobot, dan waktu respons, sehingga harus diukur di robot dan diberi margin.
-
-Satu sensor depan tidak melindungi saat robot mundur atau saat sisinya mendekati rintangan. Di hardware, pengaman berhenti harus berjalan di ESP32 sendiri supaya tidak bergantung pada Wi-Fi atau komputer.
-
-## Posisi di simulasi
+Memantau sensor:
 
 ```bash
-gz topic -e -t /model/even_robot/odometry
+ros2 topic echo /ultrasonic_distance
 ```
 
-Baca `pose.position.x` dan `pose.position.y`. Nilai ini dihitung plugin differential drive dari putaran roda simulasi. Karena `ros_gz` belum tersedia, IMU, ultrasonic, dan odometri masih di Gazebo Transport dan belum menjadi topic ROS untuk RViz2.
+Ambang 25 cm di node dapat diubah tanpa edit kode:
+
+```bash
+ros2 run ultrasonic_mobile_robot obstacle_avoider --ros-args -p jarak_aman_cm:=35.0
+```
+
+Ambang hanyalah titik awal. Jarak aman bergantung pada kecepatan, bobot, dan waktu respons, jadi ukur jarak henti di robot dan beri margin.
+
+## IMU (bahan lanjutan)
+
+IMU memberi kecepatan sudut (gyroscope) dan percepatan (accelerometer). Gyro sumbu vertikal bisa dijumlahkan terhadap waktu menjadi yaw, tetapi bias kecil menumpuk (drift): bias 0,5°/detik menyimpang 30° dalam semenit meski robot diam. Karena itu gyro dikalibrasi saat diam, dan yaw tidak dipercaya untuk waktu lama.
+
+Posisi X/Y tidak bisa diambil dari IMU. Percepatan harus diintegrasikan dua kali, dan offset 0,05 m/s² menghasilkan sekitar 2,5 m kesalahan setelah 10 detik. Untuk posisi, IMU dipasangkan dengan encoder roda.
+
+Varian firmware lanjutan ([firmware/lanjutan/esp32_robot](../firmware/lanjutan/esp32_robot/README.md)) membaca IMU berregister MPU6050 (alamat I²C `0x68`) dan menerbitkan `/imu/data`. Nama "MPU 4050" pada dokumen proyek perlu dicocokkan dengan tulisan pada chip. Pada simulasi Gazebo, IMU dan ultrasonic ada di Gazebo Transport (`/imu/data`, `/ultrasonic/range`); lihat [panduan-simulasi.md](panduan-simulasi.md).

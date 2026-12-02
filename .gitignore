@@ -8,8 +8,8 @@ __pycache__/
 *.py[cod]
 
 # Local secrets
-firmware/esp32/secrets.h
+firmware/lanjutan/esp32_robot/secrets.h
 
 # Arduino build output
-firmware/esp32/build/
-firmware/esp32/.pio/
+firmware/lanjutan/esp32_robot/build/
+firmware/lanjutan/esp32_robot/.pio/

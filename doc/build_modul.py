@@ -30,32 +30,31 @@ MUTED = '#5D6B75'
 
 
 def save_architecture():
-    fig, ax = plt.subplots(figsize=(10, 3.35))
-    ax.set_xlim(0, 10); ax.set_ylim(0, 3.4); ax.axis('off')
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    ax.set_xlim(0, 10); ax.set_ylim(0, 3.6); ax.axis('off')
     boxes = [
-        (0.2, 1.15, 1.65, 1.0, 'Operator', 'Keyboard / remote', '#E9F1F6'),
-        (2.25, 1.15, 2.05, 1.0, 'ESP32', 'micro-ROS over Wi-Fi', '#E6F2F2'),
-        (4.75, 1.15, 2.0, 1.0, 'L298N × 2', 'direction + PWM', '#FFF1DF'),
-        (7.2, 1.15, 2.25, 1.0, '4 motor / robot', 'differential drive', '#F8E9E9'),
+        (0.15, 1.2, 2.5, 1.15, 'Laptop', 'ROS 2 Humble + micro-ROS Agent\nobstacle_avoider.py', '#E9F1F6'),
+        (3.35, 1.2, 2.0, 1.15, 'ESP32 DevKit V1', 'firmware micro-ROS', '#E6F2F2'),
+        (6.05, 1.2, 1.55, 1.15, 'L298N', 'ENA/ENB + IN1..IN4', '#FFF1DF'),
+        (8.2, 1.2, 1.65, 1.15, '4 motor DC', '2 kiri + 2 kanan', '#F8E9E9'),
     ]
     for x, y, w, h, title, sub, color in boxes:
         ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle='round,pad=0.04,rounding_size=0.12',
                                     linewidth=1.5,edgecolor=NAVY,facecolor=color))
-        ax.text(x+w/2,y+0.66,title,ha='center',va='center',fontsize=12,fontweight='bold',color=NAVY)
-        ax.text(x+w/2,y+0.30,sub,ha='center',va='center',fontsize=9,color=INK)
-    for x1,x2 in [(1.86,2.22),(4.32,4.72),(6.77,7.17)]:
-        ax.add_patch(FancyArrowPatch((x1,1.65),(x2,1.65),arrowstyle='-|>',mutation_scale=14,lw=1.7,color=BLUE))
-    ax.text(3.25,2.48,'/cmd_vel',ha='center',fontsize=9,color=BLUE)
-    ax.text(5.72,2.48,'GPIO arah + duty cycle',ha='center',fontsize=9,color=BLUE)
-    # Sensor feedback into ESP32
-    for x, title, sub in [(2.7,'IMU MPU','gyro + percepatan'),(4.9,'Ultrasonic depan','jarak obstacle')]:
-        ax.add_patch(FancyBboxPatch((x,0.05),1.75,0.72,boxstyle='round,pad=0.03,rounding_size=0.1',
-                                    linewidth=1.2,edgecolor=BLUE,facecolor='#F1F7FA'))
-        ax.text(x+0.875,0.52,title,ha='center',fontsize=9,fontweight='bold',color=NAVY)
-        ax.text(x+0.875,0.25,sub,ha='center',fontsize=8,color=INK)
-    ax.add_patch(FancyArrowPatch((3.55,0.79),(3.42,1.12),arrowstyle='-|>',mutation_scale=12,lw=1.4,color=BLUE))
-    ax.add_patch(FancyArrowPatch((5.1,0.79),(4.0,1.12),arrowstyle='-|>',mutation_scale=12,lw=1.4,color=RED))
-    ax.text(5,3.08,'Arsitektur perangkat keras yang direncanakan',ha='center',fontsize=13,fontweight='bold',color=NAVY)
+        ax.text(x+w/2,y+0.82,title,ha='center',va='center',fontsize=11.5,fontweight='bold',color=NAVY)
+        ax.text(x+w/2,y+0.36,sub,ha='center',va='center',fontsize=8.3,color=INK,linespacing=1.4)
+    ax.add_patch(FancyArrowPatch((2.7,1.95),(3.3,1.95),arrowstyle='<|-|>',mutation_scale=13,lw=1.7,color=BLUE))
+    ax.text(3.0,2.5,'USB Serial\n115200 baud',ha='center',fontsize=8.3,color=BLUE)
+    ax.add_patch(FancyArrowPatch((5.4,1.78),(6.0,1.78),arrowstyle='-|>',mutation_scale=13,lw=1.7,color=BLUE))
+    ax.text(5.7,2.5,'PWM +\narah',ha='center',fontsize=8.3,color=BLUE)
+    ax.add_patch(FancyArrowPatch((7.65,1.78),(8.15,1.78),arrowstyle='-|>',mutation_scale=13,lw=1.7,color=BLUE))
+    ax.add_patch(FancyBboxPatch((3.45,0.1),1.8,0.72,boxstyle='round,pad=0.03,rounding_size=0.1',
+                                linewidth=1.2,edgecolor=RED,facecolor='#FBF0F0'))
+    ax.text(4.35,0.57,'HC-SR04 depan',ha='center',fontsize=9,fontweight='bold',color=NAVY)
+    ax.text(4.35,0.28,'TRIG 32 · ECHO 35',ha='center',fontsize=8,color=INK)
+    ax.add_patch(FancyArrowPatch((4.35,0.86),(4.35,1.16),arrowstyle='-|>',mutation_scale=12,lw=1.4,color=RED))
+    ax.text(6.4,0.45,'/ultrasonic_distance (cm)  ESP32 → laptop\n/cmd_vel (Twist)  laptop → ESP32',fontsize=8.3,color=MUTED,va='center',linespacing=1.5)
+    ax.text(5,3.3,'Arsitektur sistem robot 4 roda',ha='center',fontsize=13,fontweight='bold',color=NAVY)
     fig.tight_layout(); fig.savefig(FIG/'arsitektur-sistem.png',dpi=180,bbox_inches='tight',facecolor='white'); plt.close(fig)
 
 
@@ -256,7 +255,7 @@ r=p.add_run('MODUL PEMBELAJARAN'); r.bold=True; r.font.name='Liberation Serif'; 
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(3)
 r=p.add_run('ROBOT MOBILE'); r.bold=True; r.font.name='Liberation Serif'; r.font.size=Pt(20); r.font.color.rgb=RGBColor.from_string('111111')
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(2)
-r=p.add_run('ESP32  •  L298N  •  IMU MPU  •  ULTRASONIC  •  ROS 2'); r.bold=True; r.font.name='Liberation Sans'; r.font.size=Pt(10); r.font.color.rgb=RGBColor.from_string(BLUE.replace('#',''))
+r=p.add_run('ESP32  •  L298N  •  HC-SR04  •  micro-ROS  •  ROS 2'); r.bold=True; r.font.name='Liberation Sans'; r.font.size=Pt(10); r.font.color.rgb=RGBColor.from_string(BLUE.replace('#',''))
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(15); p.paragraph_format.space_after=Pt(5)
 if LOGO.exists(): p.add_run().add_picture(str(LOGO),width=Inches(3.35))
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(16)
@@ -279,27 +278,27 @@ def code(text):
 
 # ---------------------------------------------------------------- Kata pengantar
 heading('Kata Pengantar', 1)
-para('Modul ini ditulis untuk anggota UKM Robotika yang baru mulai membuat robot beroda dengan ESP32. Robot yang dibahas punya empat roda, digerakkan empat motor DC lewat dua driver L298N, dan dilengkapi satu IMU serta satu sensor ultrasonic di bagian depan. Perintah gerak dikirim lewat Wi-Fi memakai micro-ROS, dan seluruh perilakunya bisa dicoba dulu di simulasi Gazebo sebelum menyentuh hardware.')
-para('Urutan belajarnya sengaja dibuat dari yang paling mudah dicoba: pahami dulu cara robot beroda bergerak, jalankan simulasinya, baru rakit dan uji hardware. Dengan urutan ini kesalahan konsep ketahuan di layar komputer, bukan lewat motor yang terbakar atau ESP32 yang rusak.')
-para('Satu hal perlu diingat sejak awal. Firmware yang ikut dalam repositori ini masih prototipe dan belum pernah diupload ke board fisik. Pin, chip IMU, versi library, dan karakteristik motor yang Anda pakai harus dicek ulang. Bagian yang sudah terbukti jalan (simulasi) dan bagian yang masih rancangan (hardware) ditandai jelas di tiap bab.')
+para('Modul ini menjadi panduan belajar dan praktik untuk anggota UKM Robotika yang baru mulai membuat robot beroda dengan ESP32. Robot yang dibahas punya empat roda yang digerakkan empat motor DC lewat satu driver L298N. Di bagian depan terpasang satu sensor jarak HC-SR04. ESP32 dihubungkan ke laptop memakai kabel USB dan berkomunikasi lewat micro-ROS, sedangkan laptop menjalankan ROS 2 Humble di Ubuntu 22.04 (WSL 2 pada Windows 11).')
+para('Isinya mengikuti Panduan Implementasi Mobile Robot ESP32 + micro-ROS untuk robot 4 roda, sehingga pin, kode, dan prosedur yang dipakai di sini sama dengan panduan itu. Urutan belajarnya dari yang paling mudah dicek: pahami cara kerja gerak roda dan komponennya, rakit dan uji motor serta sensor tanpa ROS, baru jalankan micro-ROS dan program penghindar rintangan.')
+para('Perhatikan bahwa firmware di repositori ini belum pernah dikompilasi dan diupload ke board fisik oleh penyusun modul. Kode firmware dan node Python mengikuti panduan acuan, dan node Python sudah diuji berjalan di ROS 2 Humble. Tetap lakukan uji bertahap seperti di Bab VI sebelum robot dijalankan di lantai.')
 para('Surabaya, 2026\nUKM Robotika Telkom University Surabaya')
 heading('Capaian Pembelajaran', 2)
 para('Setelah mengerjakan modul ini, Anda diharapkan bisa:')
 for x in [
-    'Menghitung kecepatan roda kiri dan kanan dari perintah maju dan putar, lalu menjelaskan mengapa robot membelok.',
-    'Menjelaskan tugas ESP32, L298N, PWM, IMU, ultrasonic, ROS 2, micro-ROS, Gazebo, dan RViz2, serta bagaimana semuanya saling terhubung.',
-    'Membaca tabel pin, menyambung ground bersama, dan menjaga semua pin ESP32 tetap di 3,3 V.',
-    'Menjalankan simulasi, mengendalikan robot dengan keyboard, dan membaca data IMU, jarak, serta odometri.',
-    'Menguji fitur berhenti otomatis di depan obstacle dan mencatat hasilnya dalam bentuk angka.'
+    'Menjelaskan gerak differential drive dan menghitung perintah roda kiri dan kanan dari perintah maju dan putar.',
+    'Menjelaskan fungsi ESP32, L298N, PWM, HC-SR04, ROS 2, dan micro-ROS serta hubungan antarkomponen.',
+    'Merakit wiring dengan benar: ground bersama, pembagi tegangan pada ECHO, dan pengaturan jumper L298N sesuai sumber daya.',
+    'Mengupload firmware, menjalankan micro-ROS Agent, dan memantau topic di ROS 2.',
+    'Menjalankan program penghindar rintangan, mengujinya, dan mencatat hasilnya.',
+    'Mengenali batasan robot tanpa encoder dan tanpa IMU, serta langkah pengembangan berikutnya.'
 ]: bullet(x)
-callout('Soal nama chip IMU', 'Di dokumen proyek tertulis “MPU 4050”, padahal firmware memakai register MPU6050 (WHO_AM_I 0x68). Lihat tulisan di chip atau modul Anda sebelum upload. Tidak semua chip seri MPU memakai register yang sama, dan salah chip berarti data yang terbaca tidak berarti apa-apa.', 'FFF1DF')
 doc.add_page_break()
 
 # ---------------------------------------------------------------- Daftar isi
 heading('Daftar Isi', 1)
 toc_items = ['Kata Pengantar', 'Capaian Pembelajaran', 'BAB I. PENDAHULUAN', 'BAB II. DASAR TEORI', 'BAB III. PERANCANGAN SISTEM',
-             'BAB IV. PERANGKAT KERAS DAN WIRING', 'BAB V. PERANGKAT LUNAK DAN SIMULASI', 'BAB VI. KEGIATAN PRAKTIKUM',
-             'BAB VII. PENGUJIAN DAN EVALUASI', 'BAB VIII. PENUTUP DAN PENGEMBANGAN', 'GLOSARIUM', 'LATIHAN DAN KUNCI JAWABAN', 'DAFTAR PUSTAKA']
+             'BAB IV. PERANGKAT KERAS DAN WIRING', 'BAB V. PERANGKAT LUNAK', 'BAB VI. KEGIATAN PRAKTIKUM',
+             'BAB VII. PENGUJIAN, EVALUASI, DAN TROUBLESHOOTING', 'BAB VIII. PENGEMBANGAN LANJUTAN', 'GLOSARIUM', 'LATIHAN DAN KUNCI JAWABAN', 'DAFTAR PUSTAKA']
 for label in toc_items:
     p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(5)
     p.paragraph_format.tab_stops.add_tab_stop(Cm(15.6), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
@@ -310,334 +309,438 @@ doc.add_page_break()
 # ---------------------------------------------------------------- BAB I
 heading('BAB I. PENDAHULUAN', 1)
 heading('1.1 Latar Belakang', 2)
-para('Robot beroda terlihat sederhana: kasih perintah maju, roda berputar, robot jalan. Kenyataannya dua motor yang dikasih sinyal sama hampir tidak pernah berputar sama cepat. Baterai yang mulai turun, lantai licin, atau beban yang tidak seimbang bikin robot melenceng. Karena itu kita perlu terbiasa membedakan tiga hal: apa yang diperintahkan, apa yang benar-benar terjadi, dan apa yang bisa diukur sensor.')
-para('Di robot ini, ESP32 menerima perintah lewat Wi-Fi, lalu mengatur arah dan daya motor melalui L298N. IMU melaporkan seberapa cepat robot berputar, dan ultrasonic melaporkan jarak ke benda di depan. Di sisi komputer, ROS 2 dipakai supaya program-program (teleop, logger, visualisasi) bisa dibuat terpisah tapi tetap saling bertukar data. micro-ROS adalah versi ringan dari komunikasi itu yang bisa jalan di mikrokontroler seperti ESP32 (Macenski et al., 2022; Stadnik & Wymysłowski, 2024).')
+para('Robot beroda terlihat sederhana: kirim perintah maju, roda berputar, robot jalan. Kenyataannya dua motor yang diberi sinyal sama hampir tidak pernah berputar sama cepat. Baterai yang mulai turun, lantai licin, atau beban yang tidak seimbang membuat robot melenceng. Karena itu kita perlu terbiasa membedakan tiga hal: apa yang diperintahkan, apa yang benar-benar terjadi, dan apa yang bisa diukur sensor.')
+para('Pada robot ini, ESP32 menerima perintah gerak dari laptop dan mengubahnya menjadi sinyal arah dan PWM untuk L298N. Sensor HC-SR04 melaporkan jarak ke benda di depan. Di laptop, ROS 2 membuat program-program robot (penghindar rintangan, teleop, monitor) bisa ditulis terpisah tapi tetap saling bertukar data, dan micro-ROS adalah versi ringan dari komunikasi itu yang bisa berjalan di mikrokontroler seperti ESP32 (Macenski et al., 2022; Stadnik & Wymysłowski, 2024).')
 heading('1.2 Gambaran Proyek', 2)
-para('Robotnya bertipe differential drive. Empat motor dibagi dua kelompok, kiri dan kanan, dan tiap kelompok selalu diberi perintah yang sama. Dua modul L298N dipakai supaya setiap motor punya kanal sendiri, jadi tidak ada dua motor yang berbagi satu kanal. Belum ada encoder, sehingga motor dikendalikan open-loop: ESP32 hanya menentukan arah dan seberapa besar PWM-nya, tanpa tahu berapa RPM yang akhirnya dicapai roda.')
-para('Isi repositori yang dipakai di modul ini:')
-for x in [
-    'world Gazebo berupa labirin dengan dinding statis,',
-    'model SDF untuk Gazebo dan URDF untuk RViz2,',
-    'skrip teleop WASD yang memblokir gerak maju kalau ada obstacle terlalu dekat,',
-    'firmware ESP32 (prototipe) dengan micro-ROS lewat Wi-Fi.',
-]: bullet(x)
+figure(FIG/'model-robot-4wd.png', 'Gambar 1. Model robot 4 roda (kiri) dan tata letak komponen dari atas (kanan). Sumber: panduan acuan.', 6.3)
+para('Robotnya berkonfigurasi 4WD dengan dua kelompok roda: kiri dan kanan. Dua motor di sisi kiri dipasang paralel pada kanal A L298N, dan dua motor di sisi kanan paralel pada kanal B. Karena itu cukup satu modul L298N. Di bagian depan terpasang satu HC-SR04. Belum ada encoder dan belum ada IMU, sehingga motor dikendalikan open-loop: ESP32 hanya menentukan arah dan besar PWM, tanpa tahu berapa RPM yang akhirnya dicapai roda.')
+table(['Komponen', 'Spesifikasi'], [
+    ('Mikrokontroler', 'ESP32 DevKit V1 (logika 3,3 V)'),
+    ('Driver motor', 'L298N dual H-bridge, 1 modul'),
+    ('Motor', '4 motor DC gearbox 3–6 V (1:48), roda karet tanpa roda kastor'),
+    ('Sensor', 'HC-SR04 di depan, ECHO lewat pembagi tegangan'),
+    ('Daya', 'Baterai Li-Ion pack 2S atau 3S (konektor JST)'),
+    ('Komputer', 'Windows 11 + WSL 2 (Ubuntu 22.04), ROS 2 Humble'),
+    ('Komunikasi', 'micro-ROS lewat USB Serial 115200 baud')], [4.0, 12.0])
 heading('1.3 Tujuan dan Batasan', 2)
 for x in [
-    'Memahami jalur perintah dari operator sampai motor, dan jalur data sensor kembali ke pengendali.',
-    'Mengamati bagaimana IMU dan ultrasonic bereaksi saat robot diam, berputar, dan mendekati dinding.',
-    'Memahami kenapa IMU tidak bisa dipakai untuk mendapat posisi X/Y, dan kenapa PWM tanpa encoder bukan kendali kecepatan.',
-    'Menguji logika berhenti otomatis di simulasi sebelum mencobanya di robot sungguhan.'
+    'Memahami jalur perintah dari program di laptop sampai motor, dan jalur data jarak kembali ke laptop.',
+    'Mampu merakit, menguji, dan menjalankan robot secara bertahap dan aman.',
+    'Memahami kenapa PWM tanpa encoder bukan kendali kecepatan.',
+    'Mengenali apa yang belum ada (IMU, encoder, pengaman jarak di firmware) dan bagaimana menambahkannya.'
 ]: bullet(x)
-callout('Batasan simulasi', 'Gazebo menggerakkan roda secara ideal. Hal-hal berikut belum dimodelkan: PWM dari ESP32, tegangan yang hilang di L298N, arus motor, kondisi baterai, dan variasi gesekan. Jadi robot yang mulus di simulasi belum tentu mulus di meja kerja. RViz2 juga baru menampilkan model URDF dan belum mengikuti posisi robot di Gazebo.')
+callout('Batasan versi ini', 'Satu sensor depan tidak melihat samping dan belakang. Keputusan menghindar rintangan dibuat di laptop (node Python), bukan di ESP32, jadi robot hanya terlindungi selama laptop dan kabel USB bekerja. Firmware menghentikan motor otomatis bila tidak ada perintah selama 500 ms. Bagian pengembangan lanjutan (Bab VIII) membahas cara menambah pengaman lokal.')
 heading('1.4 Prasyarat', 2)
-para('Anda sebaiknya sudah paham tegangan dan arus DC, logika digital, pemrograman C/C++ dasar, dan perintah terminal Linux. Untuk simulasi dibutuhkan Ubuntu 22.04 dengan ROS 2 Humble, colcon, Gazebo Sim, dan RViz2. Untuk hardware dibutuhkan catu daya motor yang sesuai dan multimeter. Rincian lengkap ada di dokumen persyaratan sistem pada repositori.')
+para('Anda sebaiknya paham tegangan dan arus DC, logika digital, pemrograman C/C++ dan Python dasar, serta terminal Linux. Perangkat lunak yang dibutuhkan: Windows 11 dengan WSL 2 dan Ubuntu 22.04, ROS 2 Humble, micro-ROS Agent, Arduino IDE atau Arduino CLI dengan library micro_ros_arduino v2.0.7-humble, dan usbipd-win. Rincian ada di Bab V dan dokumen persyaratan sistem.')
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB II
 heading('BAB II. DASAR TEORI', 1)
 heading('2.1 Robot Differential Drive', 2)
-para('Pada differential drive, robot tidak punya setir. Arah gerak ditentukan murni dari selisih kecepatan roda kiri dan kanan. Kalau kedua sisi sama cepat, robot lurus. Kalau sisi kanan lebih cepat dari kiri, robot membelok ke kiri. Kalau satu sisi maju dan sisi lainnya mundur dengan kecepatan sama, robot berputar di tempat. Pada robot empat roda ini, dua roda di satu sisi diperlakukan sebagai satu kesatuan.')
-figure(FIG/'kinematika-differential-drive.png', 'Gambar 1. Sumbu robot (x ke depan, y ke kiri) dan kecepatan sisi kiri vL dan kanan vR.', 5.6)
-para('Beberapa besaran yang dipakai: v adalah kecepatan maju robot (m/s), ω adalah kecepatan putar robot (rad/s, positif berarti berputar ke kiri), B adalah jarak antara sisi kiri dan kanan roda, dan r adalah jari-jari roda. Kecepatan linear tiap sisi roda (dalam m/s) dihitung dari:')
+para('Pada differential drive (pada robot empat roda sering disebut skid-steer), robot tidak punya setir. Arah gerak ditentukan dari selisih kecepatan sisi kiri dan kanan. Kalau kedua sisi sama cepat, robot lurus. Kalau sisi kanan lebih cepat, robot membelok ke kiri. Kalau satu sisi maju dan sisi lain mundur sama cepat, robot berputar di tempat. Dua roda di satu sisi selalu diberi perintah yang sama, jadi untuk perhitungan cukup dianggap dua "roda": kiri dan kanan.')
+figure(FIG/'kinematika-differential-drive.png', 'Gambar 2. Sumbu robot (x ke depan, y ke kiri) dan kecepatan sisi kiri vL dan kanan vR.', 5.4)
+para('Model fisik standarnya: bila v adalah kecepatan maju (m/s), ω kecepatan putar (rad/s, positif berarti ke kiri), dan B jarak antara sisi kiri dan kanan roda, kecepatan tiap sisi adalah')
 formula('vL = v − ω·B/2          vR = v + ω·B/2')
-para('Artinya ketika robot berputar ke kiri (ω positif), sisi kanan harus lebih cepat dan sisi kiri lebih lambat, masing-masing selisih ω·B/2 dari kecepatan rata-rata. Kalau yang ingin diketahui adalah kecepatan putar roda dalam rad/s, bagi dengan jari-jari: ωroda = vsisi / r.')
-callout('Contoh hitungan', 'Robot di proyek ini memakai B = 0,32 m dan r = 0,065 m (sesuai model Gazebo). Perintah v = 0,2 m/s dan ω = 1,0 rad/s memberi vL = 0,2 − 1,0×0,16 = 0,04 m/s dan vR = 0,2 + 0,16 = 0,36 m/s. Roda kanan hampir sembilan kali lebih cepat dari kiri, jadi robot membelok cukup tajam ke kiri sambil maju pelan.', 'EAF1F5')
-para('Ini model ideal. Pada robot sungguhan, roda sedikit tergelincir saat membelok (apalagi pada empat roda, karena roda depan dan belakang di satu sisi menyeret ke samping), ban punya karet yang menekuk, dan motor tidak persis sama. Akibatnya nilai B efektif di lantai sering sedikit lebih besar dari jarak yang diukur dengan penggaris (Ferreira et al., 2023). Karena itu ukur dulu putaran 360° robot Anda di lantai sebelum percaya pada angka rumus.')
+para('Firmware robot ini memakai bentuk yang lebih sederhana. Perintah lin dan ang dianggap sudah ternormalisasi antara −1 dan 1, dan langsung digabung tanpa memakai B:')
+formula('vL = lin − ang          vR = lin + ang')
+para('Artinya angka di /cmd_vel pada robot ini bukan m/s dan rad/s, melainkan "seberapa besar dorongan" tiap sisi. Pendekatan ini cukup untuk robot tanpa encoder, karena kecepatan fisiknya memang tidak bisa dipastikan. Pada robot sungguhan, roda juga sedikit tergelincir saat membelok, dan motor tidak persis sama, sehingga gerak aktual berbeda dari perhitungan (Ferreira et al., 2023).')
+callout('Contoh', 'Pada keadaan rintangan, node mengirim lin = −0,5 dan ang = 0,2. Maka vL = −0,5 − 0,2 = −0,7 dan vR = −0,5 + 0,2 = −0,3. Kedua sisi mundur, tetapi sisi kiri lebih cepat mundur daripada kanan, sehingga robot mundur sambil membelok ke kiri.', 'EAF1F5')
 heading('2.2 Motor DC, L298N, dan PWM', 2)
-para('Motor DC berputar ke satu arah jika terminalnya diberi tegangan dengan polaritas tertentu, dan berputar ke arah sebaliknya jika polaritasnya dibalik. Rangkaian yang bisa membalik polaritas itu disebut H-bridge, dan L298N adalah chip H-bridge ganda. Satu chip punya dua kanal, jadi dua modul L298N memberi total empat kanal untuk empat motor.')
-para('ESP32 tidak mengalirkan arus motor sama sekali. Ia hanya mengirim sinyal logika 3,3 V ke L298N, dan L298N yang menyalurkan daya dari baterai ke motor. Tiap kanal membutuhkan tiga sinyal: dua pin arah (IN) dan satu pin enable (EN). Tabel di bawah menunjukkan kombinasi untuk satu kanal:')
+para('Motor DC berputar ke satu arah bila terminalnya diberi tegangan dengan polaritas tertentu, dan ke arah sebaliknya bila polaritasnya dibalik. Rangkaian yang bisa membalik polaritas itu disebut H-bridge, dan L298N berisi dua H-bridge (kanal A dan B). Pada robot ini satu kanal memegang dua motor yang dipasang paralel, sehingga dua roda di satu sisi selalu berputar bersama.')
+para('ESP32 tidak mengalirkan arus motor. Ia hanya mengirim sinyal logika 3,3 V, dan L298N yang menyalurkan daya dari baterai. Tiap kanal butuh tiga sinyal: dua pin arah (IN) dan satu pin enable (EN) yang diberi PWM.')
 table(['IN1', 'IN2', 'EN (PWM)', 'Hasil pada motor'], [
     ('HIGH', 'LOW', 'PWM', 'Berputar satu arah, daya mengikuti duty cycle.'),
     ('LOW', 'HIGH', 'PWM', 'Berputar ke arah sebaliknya.'),
     ('LOW', 'LOW', 'apa saja', 'Motor dilepas dan berhenti perlahan (coast).'),
-    ('HIGH', 'HIGH', 'apa saja', 'Kedua terminal motor dihubungkan ke level yang sama, motor mengerem.')], [1.6, 1.6, 2.8, 10.0])
-para('Untuk mengatur seberapa kencang motor berputar dipakai PWM (pulse-width modulation). Pin EN dinyalakan dan dimatikan sangat cepat; firmware ini memakai 20 kHz sehingga dengungnya tidak terdengar. Duty cycle adalah persentase waktu pin menyala dalam satu siklus. Duty 100% berarti motor dapat daya penuh, duty 25% berarti daya rata-ratanya sekitar seperempat. Dengan resolusi 8 bit, nilai duty 0 sampai 255.')
-callout('PWM bukan RPM', 'Duty 50% tidak membuat motor berputar setengah dari kecepatan maksimum. Motor DC baru mulai berputar setelah duty melewati ambang tertentu (dead zone) karena harus melawan gesekan gearbox. Di atas ambang itu, kecepatannya ikut berubah oleh beban, tegangan baterai, dan permukaan. Firmware menangani dead zone dengan PWM_MIN_START = 55, jadi perintah terkecil pun langsung mendapat duty 55 dari 255.', 'FFF1DF')
+    ('HIGH', 'HIGH', 'apa saja', 'Kedua terminal motor di level yang sama, motor mengerem.')], [1.6, 1.6, 2.8, 10.0])
+para('Besar daya diatur dengan PWM (pulse-width modulation): pin EN dinyalakan dan dimatikan sangat cepat, dan duty cycle adalah persentase waktu pin menyala dalam satu siklus. Firmware memakai 1 kHz dengan resolusi 8 bit, jadi duty bernilai 0 sampai 255. Duty 255 berarti daya penuh, duty 128 sekitar setengahnya.')
+callout('PWM bukan RPM', 'Duty 50% tidak membuat motor berputar setengah dari kecepatan maksimum. Motor DC baru mulai berputar setelah duty melewati ambang tertentu (dead zone) karena harus melawan gesekan gearbox, dan di atas ambang itu kecepatannya masih berubah oleh beban, tegangan baterai, dan permukaan. Firmware menangani ini dengan V_MIN = 80: perintah terkecil yang lolos dead zone langsung mendapat duty 80, dan perintah penuh mendapat V_MAX = 200.', 'FFF1DF')
 heading('2.3 Open-loop dan Closed-loop', 2)
-para('Kendali open-loop berarti pengendali memberi perintah tanpa memeriksa hasilnya. Closed-loop berarti hasil diukur, dibandingkan dengan target, dan selisihnya dipakai untuk mengoreksi perintah berikutnya. PID adalah salah satu cara menghitung koreksi itu. Agar PID kecepatan bisa jalan, harus ada sensor yang mengukur kecepatan roda, umumnya encoder.')
-table(['Jenis kendali', 'Syarat', 'Status di proyek ini'], [
-    ('Open-loop PWM', 'Hanya perintah duty cycle.', 'Dipakai. Cukup untuk prototipe awal.'),
-    ('PID kecepatan roda', 'Target RPM dan RPM terukur dari encoder.', 'Belum bisa, karena belum ada encoder.'),
-    ('Koreksi arah memakai yaw IMU', 'Yaw atau yaw-rate dari IMU.', 'Rencana tahap berikutnya. Menjaga robot lurus, tetapi tidak mengukur RPM maupun jarak tempuh.')], [4.0, 5.6, 6.4])
-para('Perhatikan bahwa koreksi arah dari IMU tetap closed-loop, hanya saja yang diukur adalah arah hadap robot, bukan kecepatan roda. Dua hal itu tidak boleh dicampur: robot yang bisa menjaga lurus belum tentu tahu seberapa cepat atau seberapa jauh ia berjalan.')
-heading('2.4 IMU: Gyroscope dan Accelerometer', 2)
-para('IMU (inertial measurement unit) berisi dua sensor. Gyroscope mengukur kecepatan sudut, yaitu seberapa cepat robot berputar pada tiap sumbu. Accelerometer mengukur percepatan, termasuk percepatan gravitasi, sehingga saat robot diam rata di lantai sumbu z-nya akan membaca sekitar 9,8 m/s².')
-para('Dari gyro sumbu z kita bisa mendapat sudut hadap (yaw) dengan menjumlahkan kecepatan sudut terhadap waktu:')
-formula('ψ(t) ≈ ψ(0) + ∫ ωz dt')
-para('Masalahnya, gyro tidak pernah membaca persis nol saat diam. Selalu ada offset kecil (bias). Kalau bias 0,5°/detik, setelah satu menit yaw sudah menyimpang 30° padahal robot tidak bergerak. Inilah drift. Mitigasinya: kalibrasi saat robot diam (firmware mengambil 400 sampel di awal untuk menghitung bias) dan jangan mengandalkan yaw absolut dalam waktu lama.')
-para('Dengan accelerometer, orang kadang tergoda mencari posisi dengan mengintegrasikan percepatan dua kali. Itu tidak bisa dipakai. Offset 0,05 m/s² saja, setelah 10 detik, memberi kesalahan posisi sekitar ½ × 0,05 × 10² = 2,5 meter. Penelitian odometri robot beroda memakai IMU sebagai pelengkap encoder, bukan pengganti (Kim et al., 2023; Sungkono et al., 2023). Karena robot ini belum punya encoder, modul ini tidak mengklaim posisi X/Y dari hardware.')
-heading('2.5 Sensor Ultrasonic', 2)
-figure(FIG/'ultrasonic-depan.png', 'Gambar 2. Sensor depan hanya melihat sektor sempit di depan robot.', 5.8)
-para('Sensor ultrasonic bertipe HC-SR04 punya dua pin kendali. ESP32 memberi pulsa singkat (±10 µs) ke TRIG, sensor memancarkan gelombang suara ultrasonik, lalu pin ECHO tetap HIGH selama sensor menunggu pantulan. Lama ECHO HIGH itulah waktu pulang-pergi gelombang.')
+para('Kendali open-loop memberi perintah tanpa mengecek hasilnya. Closed-loop mengukur hasil, membandingkannya dengan target, lalu mengoreksi selisihnya. PID adalah salah satu cara menghitung koreksi itu. Agar PID kecepatan bisa jalan, harus ada sensor kecepatan roda, biasanya encoder. Robot ini belum punya encoder, jadi penghindar rintangannya berjalan sebagai kendali umpan balik tingkat tinggi: node membaca jarak lalu memilih perintah, tetapi kecepatan roda sendiri tidak diukur.')
+heading('2.4 Sensor Ultrasonic HC-SR04', 2)
+figure(FIG/'ultrasonic-depan.png', 'Gambar 3. Sensor depan hanya melihat sektor sempit di depan robot.', 5.6)
+para('HC-SR04 punya dua pin kendali. ESP32 memberi pulsa sekitar 10 µs ke TRIG, sensor memancarkan gelombang ultrasonik, lalu pin ECHO tetap HIGH selama sensor menunggu pantulan. Lama ECHO HIGH adalah waktu pulang-pergi gelombang.')
 formula('d = c × Δt / 2')
-para('c adalah kecepatan suara di udara (sekitar 343 m/s pada 20 °C) dan Δt adalah lama ECHO HIGH. Dibagi dua karena gelombang menempuh jarak itu dua kali, pergi dan pulang. Contoh: Δt = 3,2 ms memberi d = 343 × 0,0032 / 2 ≈ 0,55 m, tepat di ambang berhenti robot.')
-para('Hasilnya tidak selalu akurat. Permukaan miring memantulkan suara ke arah lain sehingga sensor mengira benda jauh atau tidak ada. Bahan lunak seperti kain menyerap suara. Dan sensor tunggal hanya melihat sektor sempit di depan, jadi samping dan belakang robot tidak terpantau. Studi robot anti-tabrak berbasis ultrasonic memang menunjukkan pendekatan ini berguna (Yanmida et al., 2023), tetapi tingkat keberhasilannya bergantung pada robot, benda, dan ruangan yang dipakai, jadi tetap harus diuji ulang di robot Anda.')
-heading('2.6 ROS 2, micro-ROS, Gazebo, dan RViz2', 2)
-para('ROS 2 memecah program robot menjadi node yang berkomunikasi lewat topic. Satu node menerbitkan pesan (publisher), node lain berlangganan (subscriber). Contohnya: node teleop menerbitkan perintah gerak ke topic /cmd_vel, dan node di robot berlangganan topic yang sama. Tipe pesan perintah gerak adalah geometry_msgs/msg/Twist, yang membawa linear.x (maju/mundur) dan angular.z (putar).')
-para('ESP32 terlalu kecil untuk menjalankan ROS 2 penuh, sehingga dipakai micro-ROS. ESP32 menjalankan client micro-ROS, lalu program micro-ROS Agent di komputer meneruskan pesannya ke jaringan ROS 2. Karena ESP32 punya memori kecil dan harus menjalankan banyak tugas bergantian, penjadwalan callback dan latensi jaringan ikut menentukan seberapa responsif robot (Wang et al., 2024).')
-para('Gazebo Sim adalah simulator fisika: ia menghitung gerak, tabrakan, dan hasil sensor. RViz2 hanya visualisasi data ROS (model, TF, topic), tidak punya fisika. Di workspace ini bridge ros_gz belum terpasang, sehingga data Gazebo belum muncul sebagai topic ROS. Akibatnya Gazebo dipakai untuk melihat robot bergerak, sedangkan RViz2 hanya menampilkan model URDF.')
+para('c adalah kecepatan suara (sekitar 343 m/s = 0,034 cm/µs) dan Δt adalah lama ECHO HIGH. Dibagi dua karena gelombang menempuh jarak itu dua kali, pergi dan pulang. Itulah rumus di firmware: jarak_cm = t × 0,034 / 2. Contoh: Δt = 1,47 ms memberi jarak ≈ 25 cm, tepat batas aman. Bila tidak ada pantulan dalam 30 ms, pulseIn menyerah dan firmware melaporkan −1, sedangkan 30 ms setara jarak maksimum sekitar 5 meter.')
+para('Hasil sensor tidak selalu akurat. Permukaan miring memantulkan suara ke arah lain sehingga benda tampak jauh atau tidak terdeteksi, dan bahan lunak seperti kain menyerap suara. Sensor tunggal juga hanya melihat sektor sempit di depan. Penelitian robot anti-tabrak berbasis ultrasonic menunjukkan pendekatan ini berguna (Yanmida et al., 2023), tetapi tingkat keberhasilannya bergantung pada robot, benda, dan ruangan, sehingga harus diuji ulang di robot Anda.')
+heading('2.5 ROS 2 dan micro-ROS', 2)
+para('ROS 2 memecah program robot menjadi node yang berkomunikasi lewat topic. Satu node menerbitkan pesan (publisher), node lain berlangganan (subscriber). Robot ini memakai dua topic:')
+table(['Topic', 'Tipe', 'Arah', 'Isi'], [
+    ('/ultrasonic_distance', 'std_msgs/Float32', 'ESP32 → laptop', 'Jarak depan dalam cm, 10 kali per detik. −1 bila tidak ada echo.'),
+    ('/cmd_vel', 'geometry_msgs/Twist', 'laptop → ESP32', 'linear.x (maju/mundur) dan angular.z (putar), skala −1..1.')], [3.6, 3.6, 3.0, 5.8])
+para('ESP32 terlalu kecil untuk menjalankan ROS 2 penuh, sehingga dipakai micro-ROS. ESP32 menjalankan client, dan micro-ROS Agent di laptop meneruskan pesannya ke jaringan ROS 2. Pada modul ini transport-nya USB Serial 115200 baud, bukan Wi-Fi, sehingga komunikasi lebih sederhana dan lebih stabil. Karena memori ESP32 kecil dan tugasnya bergantian, penjadwalan callback dan latensi ikut menentukan responsivitas robot (Wang et al., 2024).')
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB III
 heading('BAB III. PERANCANGAN SISTEM', 1)
-heading('3.1 Arsitektur Sistem', 2)
-figure(FIG/'arsitektur-sistem.png', 'Gambar 3. Aliran perintah dan sensor pada robot yang direncanakan.', 6.2)
-para('Operator mengirim perintah gerak dari komputer. Perintah lewat micro-ROS Agent, menyeberang lewat Wi-Fi ke ESP32, dan di sana diterjemahkan menjadi sinyal arah dan PWM untuk dua L298N. IMU dan ultrasonic dibaca langsung oleh ESP32. Keputusan berhenti karena obstacle dibuat di ESP32 juga, sehingga robot tetap berhenti walaupun Wi-Fi terputus atau komputer lambat (Macenski et al., 2022; Stadnik & Wymysłowski, 2024).')
-heading('3.2 Dari Perintah Twist ke PWM Motor', 2)
-para('Firmware mengubah v (linear.x) dan ω (angular.z) menjadi nilai motor kiri dan kanan dengan langkah berikut:')
+heading('3.1 Arsitektur dan Alur Data', 2)
+figure(FIG/'arsitektur-sistem.png', 'Gambar 4. Aliran perintah dan data sensor.', 6.2)
+para('Alur satu siklus kerja:')
 reset_numbering()
 for x in [
-    'Jika tidak ada perintah baru dalam 500 ms, v dan ω dianggap 0.',
-    'Jika v > 0 dan jarak depan ≤ 0,55 m (atau data jarak kedaluwarsa), v dijadikan 0.',
-    'v dibatasi ±0,35 m/s dan ω dibatasi ±1,2 rad/s.',
-    'Hitung vL = v − ω·B/2 dan vR = v + ω·B/2 dengan B = 0,32 m.',
-    'Bagi dengan 0,35 untuk mendapat nilai −1 sampai +1 per sisi. Nilai di luar rentang dipotong.',
-    'Nilai tiap sisi diubah menjadi duty: 55 + |nilai| × (255 − 55). Tanda nilai menentukan pin IN1/IN2.']: numbered(x)
-callout('Contoh', 'Perintah v = 0,2 dan ω = 1,0. Kiri: (0,2 − 0,16)/0,35 = 0,11, duty = 55 + 0,11×200 ≈ 77. Kanan: (0,2 + 0,16)/0,35 = 1,03, dipotong menjadi 1,0, duty = 255. Sisi kanan mentok di PWM maksimum, jadi selisih kecepatan di robot nyata akan sedikit lebih kecil dari hitungan ideal.', 'EAF1F5')
-table(['Perintah', 'Gerak ideal', 'Motor sisi'], [
-    ('v > 0, ω = 0', 'Maju lurus', 'Kiri dan kanan maju, duty sama.'),
-    ('v < 0, ω = 0', 'Mundur lurus', 'Kiri dan kanan mundur.'),
-    ('v = 0, ω > 0', 'Putar kiri di tempat', 'Kiri mundur, kanan maju.'),
-    ('v = 0, ω < 0', 'Putar kanan di tempat', 'Kiri maju, kanan mundur.')], [3.0, 4.6, 8.0])
-heading('3.3 Logika Berhenti di Depan Obstacle', 2)
-para('Aturan di firmware dan di teleop simulasi sama: komponen maju dipaksa nol jika jarak depan ≤ 0,55 m atau data jarak lebih tua dari 500 ms. Berhenti tidak membutuhkan PID. Cukup turunkan PWM ke nol dan matikan kedua pin arah. Mundur dan berputar tetap diizinkan supaya operator bisa mengeluarkan robot dari jalan buntu, dan itu konsekuensi yang perlu dipahami: karena sensor menghadap ke depan, robot bisa saja mundur menabrak sesuatu di belakangnya.')
-table(['Kondisi', 'Tindakan'], [
-    ('Jarak valid dan > 0,55 m', 'Perintah maju diteruskan.'),
-    ('Jarak ≤ 0,55 m', 'Komponen maju dijadikan nol; putar dan mundur masih boleh.'),
-    ('Data jarak tidak ada atau kedaluwarsa', 'Maju diblokir sampai ada data baru yang valid.'),
-    ('Tidak ada perintah selama 500 ms', 'Semua motor berhenti.')], [5.4, 10.2])
-callout('0,55 m hanyalah angka awal', 'Jarak aman bergantung pada kecepatan, bobot robot, dan waktu respons. Robot yang melaju 0,35 m/s dan butuh 0,3 detik untuk bereaksi sudah bergerak sekitar 0,1 m sebelum motor berhenti, ditambah jarak meluncur setelah motor mati. Ukur jarak henti sebenarnya di hardware, lalu tambahkan margin.')
-heading('3.4 Peran IMU', 2)
-para('Di versi ini IMU hanya diterbitkan sebagai data (/imu/data): percepatan, kecepatan sudut, dan orientasi. Firmware memperkirakan roll dan pitch dengan complementary filter sederhana dan yaw dari integrasi gyro. Data itu belum dipakai untuk mengoreksi motor. Pemakaian untuk menjaga robot lurus adalah pengembangan berikutnya.')
-heading('3.5 Topic dan Pesan', 2)
-table(['Dari → ke', 'Topic / tipe', 'Isi dan catatan'], [
-    ('Teleop → ESP32', '/cmd_vel · Twist', 'linear.x dan angular.z. Dianggap kedaluwarsa setelah 500 ms.'),
-    ('ESP32 → komputer', '/imu/data · Imu', 'Percepatan, kecepatan sudut, orientasi. Yaw bisa drift.'),
-    ('ESP32 → komputer', '/ultrasonic/range · Range', 'Satu jarak dari sensor depan.'),
-    ('Teleop → Gazebo', '/safe_cmd_vel · gz.msgs.Twist', 'Perintah setelah disaring interlock, dibaca plugin DiffDrive.'),
-    ('Gazebo', '/model/even_robot/odometry', 'Posisi dari model roda simulasi. Belum menjadi topic ROS.')], [3.4, 5.0, 7.6])
-heading('3.6 Keselamatan dan Komunikasi', 2)
-para('Wi-Fi bisa lambat, putus, atau macet, dan ESP32 tidak boleh terus menjalankan perintah terakhir ketika itu terjadi. Itulah gunanya timeout 500 ms. Pengecekan jarak juga dilakukan di ESP32, bukan di komputer. Meski begitu, satu sensor depan tidak membuat robot aman di semua arah. Selama pengujian awal, angkat roda, siapkan saklar pemutus daya yang mudah dijangkau, dan jangan biarkan robot berjalan tanpa diawasi.')
+    'HC-SR04 mengukur jarak depan, dan ESP32 membacanya setiap 100 ms (10 Hz).',
+    'ESP32 menerbitkan jarak ke /ultrasonic_distance (Float32, cm).',
+    'Node obstacle_avoider.py menerima jarak itu. Jika jaraknya di bawah 25 cm, ia memerintahkan mundur sambil belok kiri. Selain itu ia memerintahkan maju.',
+    'Node menerbitkan perintah ke /cmd_vel (Twist).',
+    'ESP32 menerima Twist, menghitung vL = lin − ang dan vR = lin + ang, lalu mengubahnya menjadi PWM dan arah untuk L298N.',
+    'L298N menggerakkan dua roda kiri lewat OUT1/OUT2 dan dua roda kanan lewat OUT3/OUT4.']: numbered(x)
+para('Pembagian ini memisahkan keputusan (di laptop, mudah diubah dan dilihat lognya) dari pengendalian pin hardware (di ESP32). Konsekuensinya, kualitas respons bergantung pada kabel USB dan laptop. Karena itu firmware punya watchdog: bila tidak ada perintah selama 500 ms, motor dihentikan sendiri.')
+heading('3.2 Dari Perintah Twist ke PWM Motor', 2)
+para('Di firmware, fungsi cmdCB dan toPWM bekerja seperti ini:')
+reset_numbering()
+for x in [
+    'vL = lin − ang dan vR = lin + ang, masing-masing dipotong ke rentang −1 sampai 1.',
+    'Tanda nilai menentukan arah: nilai ≥ 0 berarti maju (IN1/IN3 HIGH, IN2/IN4 LOW), nilai negatif berarti mundur.',
+    'Besar nilai |v| diubah menjadi PWM. Jika |v| < 0,05 (DEAD), PWM = 0. Selain itu |v| dipetakan dari 0,05–1 ke V_MIN–V_MAX, yaitu 80–200.',
+    'lastCmdTime dicatat. Jika loop() mendapati sudah lebih dari 500 ms sejak perintah terakhir, motorStop() dipanggil.']: numbered(x)
+table(['lin', 'ang', 'vL', 'vR', 'PWM kiri', 'PWM kanan', 'Gerak'], [
+    ('0,4', '0', '0,4', '0,4', '124', '124', 'Maju lurus (keadaan bebas)'),
+    ('−0,5', '0,2', '−0,7', '−0,3', '162', '111', 'Mundur sambil belok kiri (rintangan)'),
+    ('0', '0,5', '−0,5', '0,5', '136', '136', 'Putar kiri di tempat'),
+    ('0,06', '0', '0,06', '0,06', '81', '81', 'Mendekati dead zone, PWM nyaris V_MIN')], [1.3, 1.3, 1.3, 1.3, 2.1, 2.4, 6.3], size=8.2)
+para('Pemetaan PWM memakai fungsi map() Arduino yang berhitung bilangan bulat, jadi hasil dibulatkan ke bawah. Misalnya |v| = 0,7: (700 − 50) × (200 − 80) / (1000 − 50) + 80 = 162.')
+callout('Skala baterai dan V_MAX', 'Motor 6 V dengan baterai 2S (8,4 V penuh) aman dengan V_MAX = 200: tegangan rata-rata sekitar 8,4 × 200/255 ≈ 6,6 V sebelum dikurangi jatuh tegangan L298N. Dengan baterai 3S (12,6 V penuh), turunkan V_MAX menjadi 130–150 (12,6 × 140/255 ≈ 6,9 V), supaya motor tidak kelebihan tegangan dan panas.')
+heading('3.3 Logika Penghindar Rintangan', 2)
+table(['Jarak terbaca', 'Perintah node', 'Gerak robot'], [
+    ('−1 (tidak ada echo)', 'Twist nol', 'Berhenti, node menulis peringatan "Sensor timeout".'),
+    ('< 25 cm', 'linear.x = −0,5, angular.z = 0,2', 'Mundur sambil belok kiri.'),
+    ('≥ 25 cm', 'linear.x = 0,4', 'Maju lurus.')], [4.0, 5.6, 6.4])
+para('Ambang 25 cm bisa diubah tanpa mengedit kode, lewat parameter jarak_aman_cm (misalnya saat menjalankan node: --ros-args -p jarak_aman_cm:=30.0). Angka 25 cm hanya titik awal. Jarak aman sebenarnya bergantung pada kecepatan, bobot robot, dan waktu respons, jadi ukur jarak berhenti di robot Anda dan tambahkan margin.')
+heading('3.4 Keselamatan', 2)
+for x in [
+    'Watchdog 500 ms: motor mati bila perintah berhenti datang (laptop mati, kabel lepas, node dihentikan).',
+    'Node mengirim Twist nol ketika keluar (Ctrl+C) agar robot berhenti.',
+    'Firmware belum punya pengaman jarak sendiri. Bila node di laptop tidak berjalan tetapi publisher lain mengirim "maju", robot akan menabrak.',
+    'Hanya sisi depan terpantau. Mundur ke arah belakang yang tidak terpantau tetap mungkin.',
+    'pulseIn menunggu echo hingga 30 ms dan menahan loop selama itu, sehingga respons motor bisa tertunda singkat.',
+    'Selama uji awal, angkat roda, siapkan saklar ON/OFF baterai yang mudah dijangkau, dan jangan biarkan robot berjalan tanpa diawasi.']: bullet(x)
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB IV
 heading('BAB IV. PERANGKAT KERAS DAN WIRING', 1)
 heading('4.1 Daftar Komponen', 2)
-table(['Komponen', 'Jumlah', 'Fungsi dan catatan'], [
-    ('Board ESP32', '1', 'Pengendali utama: Wi-Fi, GPIO, PWM (LEDC), I²C.'),
-    ('Modul L298N', '2', 'Satu kanal per motor. Cek arus stall motor terhadap batas driver.'),
-    ('Motor DC + gearbox + roda', '4', 'Dua di kiri, dua di kanan. Belum memakai encoder.'),
-    ('IMU MPU', '1', 'Firmware memakai register MPU6050 di alamat I²C 0x68.'),
-    ('Ultrasonic (kelas HC-SR04)', '1', 'Menghadap ke depan, pin TRIG dan ECHO.'),
-    ('Baterai / catu motor', '1', 'Tegangan dan arus mengikuti spesifikasi motor.'),
-    ('Pembagi tegangan 1 kΩ + 2 kΩ', '1 set', 'Menurunkan ECHO 5 V ke sekitar 3,3 V.')], [4.8, 1.8, 9.4])
-heading('4.2 Skema Konseptual', 2)
-figure(FIG/'wiring-konseptual.png', 'Gambar 4. Diagram blok wiring. Pin detail ada di tabel 4.3.', 6.3)
-heading('4.3 Tabel Pin', 2)
-table(['Bagian', 'Enable (PWM)', 'Pin arah', 'Keterangan'], [
-    ('Motor kiri depan', 'ENA → GPIO 25', 'IN1 → 26, IN2 → 27', 'L298N kiri, OUT1/OUT2'),
-    ('Motor kiri belakang', 'ENB → GPIO 14', 'IN3 → 16, IN4 → 17', 'L298N kiri, OUT3/OUT4'),
-    ('Motor kanan depan', 'ENA → GPIO 32', 'IN1 → 33, IN2 → 18', 'L298N kanan, OUT1/OUT2'),
-    ('Motor kanan belakang', 'ENB → GPIO 19', 'IN3 → 23, IN4 → 13', 'L298N kanan, OUT3/OUT4'),
-    ('IMU', '—', '—', 'SDA → GPIO 21, SCL → GPIO 22'),
-    ('Ultrasonic', '—', '—', 'TRIG → GPIO 4, ECHO → GPIO 35 (lewat pembagi)')], [3.7, 3.2, 4.0, 5.1])
-para('Pin ini adalah contoh dari firmware. Cek pinout board ESP32 yang Anda pakai: beberapa GPIO berfungsi khusus saat boot (strapping), dan GPIO 34–39 hanya bisa jadi input. Pada L298N, lepas jumper ENA dan ENB supaya pin enable bisa diberi PWM. Kalau jumper dibiarkan terpasang, enable selalu HIGH dan PWM dari ESP32 tidak berpengaruh.')
-heading('4.4 Catu Daya dan Ground', 2)
-for x in [
-    'Motor mengambil daya dari baterai lewat terminal suplai L298N. Jangan ambil dari pin 3V3 ESP32.',
-    'Satukan ground: negatif baterai, kedua L298N, ESP32, IMU, dan ultrasonic. Tanpa ground bersama, sinyal logika tidak punya acuan dan motor bisa bergerak acak.',
-    'GPIO ESP32 bekerja di 3,3 V dan tidak tahan 5 V. ECHO dari HC-SR04 mengeluarkan 5 V, jadi harus melewati pembagi tegangan atau level shifter.',
-    'Cek tegangan kerja modul IMU dan apakah pull-up I²C-nya tersambung ke 5 V. Jalur SDA/SCL tidak boleh tertarik ke 5 V.',
-    'Daya ESP32 sebaiknya dari USB atau buck converter. Jangan sambungkan dua sumber 5 V yang bisa saling mengalir balik lewat regulator L298N.',
-    'Hitung arus stall tiap motor (arus saat roda tertahan) dan pastikan L298N serta baterai sanggup. L298N cukup boros tegangan, sehingga motor 6 V pada baterai 7,4 V akan menerima lebih rendah dari perkiraan.'
-]: bullet(x)
-heading('Pembagi tegangan untuk ECHO', 3)
+table(['No', 'Komponen', 'Jumlah', 'Keterangan'], [
+    ('1', 'ESP32 DevKit V1', '1', '38-pin atau 30-pin, logika 3,3 V.'),
+    ('2', 'Driver L298N', '1', 'Dual H-bridge, maksimum 2 A per kanal.'),
+    ('3', 'Motor DC + gearbox', '4', 'Motor kuning 3–6 V (1:48): 2 kiri, 2 kanan.'),
+    ('4', 'Roda karet', '4', 'Terpasang langsung pada motor, tanpa roda kastor.'),
+    ('5', 'HC-SR04', '1', 'Dipasang di depan chassis.'),
+    ('6', 'Resistor 1 kΩ dan 2 kΩ + breadboard mini', '1 set', 'Pembagi tegangan ECHO.'),
+    ('7', 'Baterai Li-Ion pack (JST)', '1', 'Pengganti 4×AA. Ukur tegangannya dulu.'),
+    ('8', 'Chassis 4 roda', '1', 'Dudukan semua komponen.'),
+    ('9', 'Kabel jumper, kabel USB Micro-B, saklar ON/OFF', 'secukupnya', 'Saklar dipasang pada kabel + baterai.')], [1.0, 5.6, 2.0, 7.4], size=8.3)
+callout('Ukur baterai sebelum menyambung', '2S Li-Ion (7,4 V nominal, 8,4 V penuh) ideal untuk motor 6 V dengan V_MAX 170–200. 3S Li-Ion (11,1 V nominal, 12,6 V penuh) mewajibkan V_MAX turun ke 130–150 di kode. Baterai 3S juga melewati atau mendekati batas masukan regulator onboard L298N, jadi untuk mode tanpa USB gunakan buck converter 5 V (lihat 4.6).', 'FFF1DF')
+heading('4.2 Skema Wiring', 2)
+figure(FIG/'wiring-referensi.png', 'Gambar 5. Skema wiring Mode 1 (USB Serial): JP1, ENA, dan ENB dilepas. Sumber: panduan acuan.', 6.4)
+heading('4.3 ESP32 ke L298N', 2)
+table(['Pin L298N', 'Pin ESP32', 'Fungsi'], [
+    ('ENA', 'GPIO 25', 'PWM kecepatan 2 motor kiri (lepas jumper ENA).'),
+    ('IN1', 'GPIO 18', 'Arah motor kiri, bit A.'),
+    ('IN2', 'GPIO 19', 'Arah motor kiri, bit B.'),
+    ('ENB', 'GPIO 26', 'PWM kecepatan 2 motor kanan (lepas jumper ENB).'),
+    ('IN3', 'GPIO 21', 'Arah motor kanan, bit A.'),
+    ('IN4', 'GPIO 22', 'Arah motor kanan, bit B.')], [3.0, 3.2, 9.8])
+para('Jumper ENA dan ENB harus dilepas. Kalau dibiarkan, pin enable terhubung ke 5 V sehingga PWM dari ESP32 tidak berpengaruh dan motor hanya bisa berputar penuh.')
+heading('4.4 L298N ke Empat Motor', 2)
+table(['Terminal L298N', 'Motor', 'Keterangan'], [
+    ('OUT1, OUT2 (kanal A)', 'Kiri depan + kiri belakang', 'Paralel: kabel + ke +, − ke −. Kedua roda harus berputar searah saat maju.'),
+    ('OUT3, OUT4 (kanal B)', 'Kanan depan + kanan belakang', 'Paralel dengan aturan yang sama.')], [4.0, 4.6, 7.4])
+para('Dua motor paralel pada satu kanal berarti arus kanal dijumlahkan. Panduan acuan memperkirakan arus beban sekitar 250–350 mA per motor, jadi sekitar 0,5–0,7 A per kanal, di bawah batas 2 A. Itu arus saat berjalan. Arus saat roda tertahan (stall) bisa beberapa kali lipat, jadi ukur sendiri pada motor Anda. Jika satu roda berputar berlawanan dengan pasangannya, tukar dua kabel motor itu saja. Jangan menukar kabel pasangannya.')
+heading('4.5 HC-SR04 ke ESP32', 2)
+table(['Pin HC-SR04', 'Koneksi ke ESP32'], [
+    ('VCC', 'Pin 5V / VIN ESP32'),
+    ('GND', 'GND ESP32'),
+    ('TRIG', 'GPIO 32, langsung'),
+    ('ECHO', 'Lewat pembagi tegangan ke GPIO 35')], [4.0, 12.0])
 code('''
-ECHO ──[1 kΩ]──┬── GPIO 35
-               └──[2 kΩ]── GND
+ECHO (5 V) ──[ R1 = 1 kΩ ]──┬──► GPIO 35 (3,3 V aman)
+                            │
+                      [ R2 = 2 kΩ ]
+                            │
+                           GND
 ''')
-para('Dua resistor itu membagi 5 V menjadi 5 × 2/(1+2) ≈ 3,3 V. Jika tidak ada resistor 2 kΩ, dua resistor 1 kΩ yang diseri bisa dipakai sebagai pengganti, dan hasilnya sekitar 3,3 V juga karena 5 × 2/3.')
+para('Sinyal ECHO bertegangan 5 V sedangkan GPIO ESP32 hanya tahan 3,3 V. Pembagi ini menurunkan tegangan menjadi 5 × 2/(1+2) ≈ 3,3 V. GPIO 35 adalah pin input-only, jadi cocok untuk menerima ECHO dan tidak boleh dipakai sebagai output.')
+heading('4.6 Catu Daya', 2)
+heading('Mode 1: kabel USB tercolok ke laptop (dipakai untuk micro-ROS Serial)', 3)
+reset_numbering()
+for x in ['Lepas jumper JP1 (5V Enable) pada L298N, selain jumper ENA dan ENB.',
+          'Kabel merah (+) baterai ke terminal +12V / VM pada L298N, sebaiknya lewat saklar ON/OFF.',
+          'Kabel hitam (−) baterai ke terminal GND L298N.',
+          'Satukan GND L298N, GND ESP32, dan GND HC-SR04 (ground bersama wajib).',
+          'Sambungkan pin 5V L298N ke pin 5V / VIN ESP32. Saat USB tercolok, laptop menyuplai 5 V untuk ESP32, logika L298N, dan HC-SR04.']: numbered(x)
+callout('Peringatan', 'Jangan pasang jumper JP1 bersamaan dengan menghubungkan pin 5V L298N ke 5V ESP32 saat USB tercolok. Itu mengadu dua sumber 5 V secara paralel dan bisa merusak regulator L298N atau port USB laptop.', 'FDE8E8')
+heading('Mode 2: robot berjalan tanpa kabel USB', 3)
+para('Mode ini butuh transport yang tidak lewat USB, misalnya firmware Wi-Fi UDP (varian lanjutan di Bab VIII). Dua opsi catu daya:')
+for x in ['Opsi paling aman: step-down buck converter 5 V (LM2596 atau MP1584). Cabangkan baterai ke VM/GND L298N dan ke input buck. Keluaran 5 V buck masuk ke 5V/VIN ESP32, pin 5V L298N (JP1 tetap dilepas), dan VCC HC-SR04.',
+          'Tanpa buck converter, khusus baterai 2S: pasang jumper JP1 agar regulator onboard 78M05 menghasilkan 5 V pada pin 5V L298N, lalu hubungkan pin itu ke 5V/VIN ESP32 dan VCC HC-SR04. Regulator ini punya batas tegangan masukan, jadi pada baterai 3S gunakan buck converter.',
+          'Cabut kabel dari pin 5V L298N ke ESP32 setiap kali akan mencolok USB ke laptop untuk upload.']: bullet(x)
 callout('Sebelum daya motor dinyalakan', 'Angkat roda dari lantai. Pastikan polaritas baterai benar, tidak ada GPIO yang menerima 5 V, jumper ENA/ENB sudah dilepas, dan ground sudah menyatu (cek kontinuitas dengan multimeter). Mulai dari PWM rendah.', 'FFF1DF')
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB V
-heading('BAB V. PERANGKAT LUNAK DAN SIMULASI', 1)
-heading('5.1 Build Workspace', 2)
-para('Perintah di bawah dijalankan sekali setiap perubahan kode, di komputer dengan ROS 2 Humble dan Gazebo Sim:')
+heading('BAB V. PERANGKAT LUNAK', 1)
+heading('5.1 Instalasi', 2)
+para('Prasyarat: Windows 11 dengan WSL 2, Ubuntu 22.04 sebagai distro, ROS 2 Humble Desktop di /opt/ros/humble, micro-ros-agent (dibangun dari source di ~/microros_ws), Arduino IDE atau Arduino CLI di Windows, dan library micro_ros_arduino v2.0.7-humble. Verifikasi instalasi di PowerShell Windows:')
+code('''
+wsl -d Ubuntu-22.04 -- bash -lc "ros2 --version"
+wsl -d Ubuntu-22.04 -- micro-ros-agent --help
+arduino-cli version
+arduino-cli lib list | Select-String micro_ros
+''')
+para('Agar USB ESP32 bisa dipakai di WSL 2, pasang usbipd-win:')
+code('winget install --exact dorssel.usbipd-win')
+heading('5.2 Isi Repositori', 2)
+table(['Lokasi', 'Isi'], [
+    ('firmware/robot_test/robot_test.ino', 'Kode 5.2: uji empat motor dan sensor tanpa ROS.'),
+    ('firmware/mobile_robot_ros/mobile_robot_ros.ino', 'Kode 6.1: firmware micro-ROS USB Serial.'),
+    ('src/ultrasonic_mobile_robot/', 'Kode 7.1: package ROS 2 berisi obstacle_avoider.py.'),
+    ('firmware/lanjutan/esp32_robot/', 'Firmware varian lanjutan (Wi-Fi, 2 L298N, IMU). Bab VIII.'),
+    ('src/even_robot_description/', 'Simulasi Gazebo dan URDF (lanjutan). Bab VIII.')], [7.6, 8.4])
+heading('5.3 Firmware micro-ROS (Kode 6.1)', 2)
+para('Firmware menerbitkan /ultrasonic_distance (Float32, cm) setiap 100 ms dan berlangganan /cmd_vel (Twist). Bagian-bagian pentingnya:')
+for x in [
+    'pwmInit dan pwmWriteMotors punya dua cabang sehingga kompatibel dengan ESP32 Arduino Core 2.x (ledcSetup) dan 3.x (ledcAttach).',
+    'toPWM mengubah |v| menjadi PWM antara V_MIN dan V_MAX, dengan DEAD = 0,05.',
+    'readDist menghitung jarak = t × 0,034 / 2 dan mengembalikan −1 bila tidak ada echo dalam 30 ms.',
+    'cmdCB melakukan mixing vL = lin − ang, vR = lin + ang.',
+    'loop memanggil motorStop bila tidak ada perintah selama 500 ms, lalu menjalankan executor micro-ROS.',
+    'errLoop: bila inisialisasi micro-ROS gagal, motor dihentikan dan LED di GPIO 2 berkedip cepat. Itu tanda koneksi ke Agent gagal.']: bullet(x)
+heading('5.4 Upload Firmware', 2)
+heading('Lewat Arduino IDE', 3)
+reset_numbering()
+for x in ['Buka firmware/mobile_robot_ros/mobile_robot_ros.ino.',
+          'Tools → Board → esp32 → ESP32 Dev Module.',
+          'Tools → Partition Scheme → Huge APP (3MB No OTA/1MB SPIFFS).',
+          'Tools → Port → port COM ESP32 (cek di Device Manager).',
+          'Klik Upload sampai muncul "Done uploading".']: numbered(x)
+heading('Lewat Arduino CLI', 3)
+code('''
+$FQBN = "esp32:esp32:esp32:PartitionScheme=huge_app"
+$PORT = "COM3"    # sesuaikan dengan port ESP32 Anda
+arduino-cli compile --fqbn $FQBN firmware\\mobile_robot_ros
+arduino-cli upload  --fqbn $FQBN --port $PORT firmware\\mobile_robot_ros
+''')
+para('Partition Scheme Huge APP penting karena library micro-ROS besar. Tanpa pengaturan ini sketch bisa gagal dikompilasi atau ESP32 tidak mau terhubung ke Agent.')
+heading('5.5 Node Penghindar Rintangan (Kode 7.1)', 2)
+para('Package src/ultrasonic_mobile_robot berisi node obstacle_avoider. Ia berlangganan /ultrasonic_distance dan menerbitkan /cmd_vel sesuai logika di subbab 3.3. Build dan jalankan di WSL:')
 code('''
 source /opt/ros/humble/setup.bash
 cd ~/even-robot
-colcon build --symlink-install
+colcon build --packages-select ultrasonic_mobile_robot
 source install/setup.bash
+ros2 run ultrasonic_mobile_robot obstacle_avoider
 ''')
-para('Setiap terminal baru harus menjalankan dua perintah source (ROS dan workspace) sebelum bisa memakai ros2 launch atau ros2 run.')
-heading('5.2 Menjalankan Gazebo dan Teleop', 2)
-para('Terminal pertama menjalankan simulator:')
-code('ros2 launch even_robot_description simulation.launch.py')
-para('Terminal kedua menjalankan kendali keyboard. Fokus harus berada di terminal ini saat menekan tombol:')
-code('ros2 run even_robot_description teleop_wasd.py')
-table(['Tombol', 'Aksi'], [('W', 'Maju (0,25 m/s). Diblokir jika ultrasonic dekat.'), ('S', 'Mundur.'), ('A / D', 'Putar kiri / kanan (0,8 rad/s).'), ('Space / X', 'Berhenti.'), ('Q', 'Keluar dan mengirim perintah berhenti.')], [3.5, 12.5])
-para('Perintah bertahan sampai tombol lain ditekan; jadi tekan X untuk berhenti, jangan hanya melepas tombol. Skrip teleop membaca sensor dari Gazebo Transport, menyaring perintah, lalu menerbitkan hasilnya ke /safe_cmd_vel yang dibaca plugin DiffDrive. Jadi berhenti otomatis hanya berlaku bila robot dikendalikan lewat teleop ini.')
-heading('5.3 Topic Sensor dan Odometri', 2)
-table(['Topic Gazebo', 'Isi', 'Perintah'], [
-    ('/imu/data', 'Orientasi, kecepatan sudut, percepatan', 'gz topic -e -t /imu/data'),
-    ('/ultrasonic/range', 'Satu ray jarak (0,02–4 m, 10 Hz)', 'gz topic -e -t /ultrasonic/range'),
-    ('/model/even_robot/odometry', 'Posisi dan kecepatan dari model roda', 'gz topic -e -t /model/even_robot/odometry')], [4.6, 5.6, 5.8])
-para('Posisi robot ada di pose.position.x dan pose.position.y pada odometri. Angka ini hasil perhitungan plugin dari putaran roda simulasi, bukan dari IMU. Karena ros_gz belum tersedia, topic-topic ini tidak muncul di ros2 topic list.')
-heading('5.4 RViz2', 2)
-code('ros2 launch even_robot_description rviz.launch.py')
-para('RViz2 menampilkan model URDF, TF, dan slider joint. Karena data Gazebo belum dijembatani ke ROS, model di RViz2 tidak ikut bergerak ketika robot di Gazebo berjalan. Gunakan jendela Gazebo untuk melihat gerak sebenarnya.')
-heading('5.5 Firmware ESP32 dan micro-ROS', 2)
-para('Firmware ada di firmware/esp32/esp32_robot.ino. Fungsinya: menerima /cmd_vel, menggerakkan empat motor, membaca IMU dan ultrasonic, lalu menerbitkan /imu/data dan /ultrasonic/range. Sebelum upload:')
-reset_numbering()
-for x in ['Salin secrets.h.example menjadi secrets.h, isi SSID, password Wi-Fi, IP komputer, dan port agent. File ini jangan di-commit.',
-          'Pasang Arduino-ESP32 core 3.x dan library micro_ros_arduino yang sesuai board.',
-          'Cocokkan pin di bagian atas sketch dengan pinout board Anda.',
-          'Pastikan chip IMU benar-benar kompatibel MPU6050 (WHO_AM_I 0x68).']: numbered(x)
-para('Di komputer, jalankan agent lalu kirim perintah uji:')
+para('Keluaran normal berupa baris seperti "Bebas @ 88.7 cm - maju" dan "Rintangan @ 22.7 cm - mundur+belok". Node ini sudah diuji di ROS 2 Humble: jarak 88,7 menghasilkan linear.x 0,4, dan jarak 22,7 menghasilkan linear.x −0,5 dengan angular.z 0,2.')
+heading('5.6 Menjalankan Sistem', 2)
+para('Gunakan empat terminal. Terminal 1 menjalankan Agent, terminal 2 penghindar rintangan, terminal 3 teleop manual (opsional), dan terminal 4 monitor topic.')
+heading('Langkah 0: teruskan USB ESP32 ke WSL 2', 3)
 code('''
-ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}}" -r 10
+# PowerShell sebagai Administrator
+usbipd list
+usbipd bind --busid 1-4        # ganti 1-4 dengan BUSID ESP32 Anda
+usbipd attach --wsl --busid 1-4
+
+# verifikasi di WSL
+ls /dev/ttyUSB*                # contoh: /dev/ttyUSB0
 ''')
-para('Opsi -r 10 berarti perintah dikirim 10 kali per detik. Itu perlu, karena firmware menganggap perintah kedaluwarsa setelah 500 ms. Jika publisher dihentikan, motor berhenti dengan sendirinya. Kompilasi firmware belum pernah diuji pada board fisik; kemungkinan perlu penyesuaian saat pertama kali dicoba.')
+heading('Langkah 1: micro-ROS Agent', 3)
+code('''
+source /opt/ros/humble/setup.bash
+ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 -b 115200
+''')
+para('Setelah Agent berjalan, tekan tombol EN/RST pada ESP32 sampai Agent menampilkan "session established". Urutannya penting: Agent harus jalan lebih dulu, baru ESP32 di-reset.')
+heading('Langkah 2: penghindar rintangan', 3)
+code('ros2 run ultrasonic_mobile_robot obstacle_avoider')
+heading('Langkah 3 (opsional): teleop keyboard', 3)
+code('ros2 run teleop_twist_keyboard teleop_twist_keyboard')
+para('Tombol: i / , untuk maju / mundur, j / l untuk putar kiri / kanan, k untuk berhenti. Matikan node obstacle_avoider lebih dulu supaya dua sumber tidak berebut mengirim /cmd_vel. Catatan: teleop_twist_keyboard memakai skala m/s dan rad/s (mulai 0,5 dan 1,0), sedangkan firmware memotong nilai ke −1..1, jadi turunkan kecepatan dengan tombol z/x bila robot terlalu kencang.')
+heading('Langkah 4: monitor topic', 3)
+code('''
+ros2 node list
+ros2 topic list
+ros2 topic echo /ultrasonic_distance
+ros2 topic echo /cmd_vel
+''')
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB VI
 heading('BAB VI. KEGIATAN PRAKTIKUM', 1)
-heading('Praktikum 1 — Menjalankan Robot di Labirin', 2)
-para('Tujuan: mengenali arah sumbu robot dan respons tiap tombol teleop.')
-para('Alat: workspace Even Robot, ROS 2 Humble, Gazebo Sim.')
+heading('Praktikum 1 — Uji Motor dan Sensor Tanpa ROS', 2)
+para('Tujuan: memastikan wiring benar sebelum ROS ikut campur. Ini langkah yang paling menghemat waktu.')
+para('Alat: robot terwiring (Bab IV), kabel USB, Arduino IDE.')
 reset_numbering()
-for x in ['Build workspace dan source install/setup.bash.',
-          'Jalankan simulation.launch.py. Pastikan robot dan dinding labirin tampil.',
-          'Jalankan teleop_wasd.py di terminal lain.',
-          'Tekan W sekitar dua detik, lalu X. Catat arah gerak robot dan arah mana yang disebut “depan”.',
-          'Tekan A, lalu X, lalu D, lalu X. Catat arah putar dan bandingkan dengan perhitungan ω positif = ke kiri.',
-          'Tekan S. Catat bahwa tidak ada pengaman saat mundur.']: numbered(x)
-table(['Tombol', 'Gerak yang terlihat', 'Sesuai perkiraan? Catatan'], [('W', '', ''), ('S', '', ''), ('A', '', ''), ('D', '', '')], [2.6, 6.4, 7.0])
+for x in ['Angkat robot sehingga keempat roda tidak menyentuh meja.',
+          'Upload firmware/robot_test/robot_test.ino. Buka Serial Monitor 115200 baud.',
+          'Hubungkan baterai motor. Amati urutan: maju, mundur, putar kiri, putar kanan.',
+          'Saat "MAJU", keempat roda harus berputar maju serentak. Jika ada satu roda terbalik, tukar dua kabel motor itu.',
+          'Saat "PUTAR KIRI", sisi kiri harus mundur dan sisi kanan maju.',
+          'Letakkan tangan di depan sensor, catat jarak yang tercetak (cm) pada beberapa jarak, bandingkan dengan penggaris.']: numbered(x)
+table(['Uji', 'Hasil yang diharapkan', 'Hasil Anda'], [('4 roda maju serentak', 'Ya', ''), ('Putar kiri benar', 'Kiri mundur, kanan maju', ''), ('Jarak 10 cm / 30 cm / 60 cm terbaca', 'Selisih kecil dengan penggaris', ''), ('PWM terkecil yang memutar motor', 'Catat untuk V_MIN', '')], [5.4, 5.6, 5.0])
 
-heading('Praktikum 2 — Ultrasonic dan Berhenti Otomatis', 2)
-para('Tujuan: melihat nilai jarak berubah dan mencari titik ketika robot menolak maju.')
+heading('Praktikum 2 — Menjalankan micro-ROS', 2)
+para('Tujuan: menyambungkan ESP32 ke ROS 2 dan melihat jarak sebagai topic.')
 reset_numbering()
-for x in ['Di terminal ketiga jalankan gz topic -e -t /ultrasonic/range.',
-          'Arahkan robot ke dinding dengan W. Perhatikan nilai range mengecil.',
-          'Catat range saat robot berhenti. Seharusnya mendekati 0,55 m.',
-          'Dengan robot masih menghadap dinding, tekan W lagi. Robot tidak boleh maju.',
-          'Tekan A atau D untuk berputar menjauh, lalu W lagi. Maju kembali diizinkan.',
-          'Tutup terminal sensor, jalankan ulang teleop, dan perhatikan apa yang terjadi di detik pertama sebelum data sensor tiba.']: numbered(x)
-table(['Kondisi', 'Range (m)', 'Maju diizinkan?', 'Posisi odometri (x, y)'], [('Awal', '', '', ''), ('Mendekati ambang', '', '', ''), ('Berhenti otomatis', '', '', ''), ('Setelah menjauh', '', '', '')], [4.2, 3.0, 4.0, 4.8])
+for x in ['Upload mobile_robot_ros.ino dengan Partition Scheme Huge APP.',
+          'Teruskan USB ke WSL (usbipd attach) dan jalankan micro-ROS Agent mode serial.',
+          'Tekan EN/RST pada ESP32 dan tunggu "session established".',
+          'Jalankan ros2 topic list. Pastikan /ultrasonic_distance dan /cmd_vel muncul.',
+          'Jalankan ros2 topic echo /ultrasonic_distance. Gerakkan tangan di depan sensor dan catat perubahan nilai.',
+          'Kirim perintah manual: ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.4}}" -r 10. Hentikan dengan Ctrl+C dan ukur berapa lama motor berhenti (seharusnya sekitar 0,5 detik).']: numbered(x)
 
-heading('Praktikum 3 — Membaca IMU', 2)
-para('Tujuan: mengenali bagaimana gyro dan accelerometer bereaksi, dan melihat drift.')
+heading('Praktikum 3 — Penghindar Rintangan', 2)
+para('Tujuan: melihat robot memutuskan sendiri antara maju dan menghindar.')
 reset_numbering()
-for x in ['Jalankan gz topic -e -t /imu/data.',
-          'Saat robot diam, catat angular_velocity.z dan linear_acceleration.z selama beberapa detik.',
-          'Putar robot dengan A, lalu hentikan dengan X. Amati angular_velocity.z saat berputar dan saat berhenti.',
-          'Putar kembali sampai kira-kira menghadap arah awal. Bandingkan orientasi awal dan akhir.',
-          'Jawab: apakah data ini memberi tahu posisi x dan y robot? Mengapa tidak?']: numbered(x)
-table(['Keadaan', 'angular_velocity.z', 'Orientasi', 'Catatan'], [('Diam', '', '', ''), ('Putar kiri', '', '', ''), ('Putar kanan', '', '', '')], [3.0, 4.0, 4.0, 5.0])
+for x in ['Jalankan Agent dan obstacle_avoider (dengan roda masih terangkat).',
+          'Perhatikan log node. Dekatkan tangan sampai tertulis "Rintangan @ ... cm". Roda kiri dan kanan harus mundur dengan roda kiri lebih cepat.',
+          'Jauhkan tangan. Log berubah menjadi "Bebas" dan robot kembali maju.',
+          'Tutup sensor dengan kain atau miringkan penghalang sampai tertulis "Sensor timeout". Robot harus berhenti.',
+          'Letakkan robot di lantai dengan ruang cukup dan arahkan ke dinding. Catat jarak saat robot mulai mundur dan jarak minimum yang dicapai.',
+          'Ubah ambang: ros2 run ultrasonic_mobile_robot obstacle_avoider --ros-args -p jarak_aman_cm:=35.0. Ulangi uji dan bandingkan.']: numbered(x)
+table(['Percobaan', 'Jarak mulai mundur (cm)', 'Jarak terdekat (cm)', 'Catatan'], [('Ambang 25 cm', '', '', ''), ('Ambang 35 cm', '', '', ''), ('Penghalang miring', '', '', '')], [3.6, 4.2, 3.8, 4.4])
 
-heading('Praktikum 4 — Wiring dan Uji Hardware', 2)
-callout('Mulai tanpa catu motor', 'Rakit dan cek semua sambungan dengan baterai motor terlepas. Nyalakan ESP32 lewat USB saja pada tahap awal.', 'FFF1DF')
+heading('Praktikum 4 — Teleop dan Watchdog', 2)
 reset_numbering()
-for x in ['Cocokkan tulisan chip IMU dan alamat I²C dengan asumsi firmware. Jika berbeda, jangan upload dulu.',
-          'Upload firmware dengan roda terangkat. Cek pembacaan IMU dan ultrasonic lewat serial atau topic.',
-          'Sambungkan satu motor ke L298N, beri daya motor, dan uji pada PWM rendah. Catat arah putar.',
-          'Ulangi untuk tiap motor. Jika ada yang terbalik, ubah nilai invert motor itu di sketch.',
-          'Kirim /cmd_vel maju dan putar. Cek sisi kiri dan kanan bergerak sesuai tabel 3.2.',
-          'Letakkan tangan atau papan di depan sensor dan pastikan motor berhenti. Hentikan publisher dan pastikan motor berhenti dalam sekitar setengah detik.']: numbered(x)
+for x in ['Matikan obstacle_avoider. Jalankan teleop_twist_keyboard.',
+          'Gerakkan robot maju, mundur, dan putar dengan kecepatan rendah.',
+          'Lepas kabel USB saat robot bergerak (roda terangkat). Motor harus berhenti sekitar 0,5 detik kemudian.',
+          'Catat waktu henti sebenarnya dan bandingkan dengan 500 ms.']: numbered(x)
 heading('Lembar Pencatatan Hardware', 3)
 table(['Parameter', 'Nilai / hasil'], [
-    ('Tipe board ESP32 dan versi core', ''), ('Identitas IMU dan alamat I²C', ''), ('Tegangan baterai motor saat uji', ''),
-    ('PWM terkecil yang membuat tiap motor mulai berputar', ''), ('Arah putar tiap motor sudah benar?', ''),
-    ('Range saat maju mulai diblokir', ''), ('Motor berhenti setelah publisher mati (ms)', '')], [8.0, 8.0])
+    ('Tegangan baterai (2S/3S) dan V_MAX yang dipakai', ''), ('PWM terkecil yang memutar tiap motor', ''), ('Arah putar tiap motor benar?', ''),
+    ('Jarak terbaca vs penggaris (10/30/60 cm)', ''), ('Jarak robot mulai mundur', ''), ('Waktu motor berhenti saat USB dilepas (ms)', '')], [8.0, 8.0])
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB VII
-heading('BAB VII. PENGUJIAN DAN EVALUASI', 1)
+heading('BAB VII. PENGUJIAN, EVALUASI, DAN TROUBLESHOOTING', 1)
 heading('7.1 Matriks Uji', 2)
 table(['ID', 'Skenario', 'Hasil yang diharapkan', 'Status / catatan'], [
-    ('T1', 'Tidak ada /cmd_vel lebih dari 500 ms', 'Semua motor berhenti.', ''),
-    ('T2', 'Range > 0,55 m, tekan W', 'Robot maju.', ''),
-    ('T3', 'Range ≤ 0,55 m, tekan W', 'Robot tidak maju.', ''),
-    ('T4', 'Data range kedaluwarsa, tekan W', 'Robot tidak maju.', ''),
-    ('T5', 'Mundur ketika ada benda di belakang', 'Tidak ada pengaman. Catat sebagai batasan.', ''),
-    ('T6', 'IMU diam, lalu robot diputar', 'Gyro z mengikuti arah putar.', ''),
-    ('T7', 'Wi-Fi atau agent diputus', 'Motor berhenti dalam sekitar 500 ms.', '')], [1.1, 5.4, 6.0, 3.5])
+    ('T1', 'Perintah berhenti datang (USB dilepas / node dihentikan)', 'Motor berhenti dalam sekitar 500 ms.', ''),
+    ('T2', 'Jarak ≥ 25 cm', 'Robot maju lurus (lin 0,4).', ''),
+    ('T3', 'Jarak < 25 cm', 'Mundur sambil belok kiri.', ''),
+    ('T4', 'Sensor tidak menerima echo (−1)', 'Robot berhenti, node menulis peringatan.', ''),
+    ('T5', 'Keempat roda saat maju', 'Semua berputar maju serentak.', ''),
+    ('T6', 'Baterai mulai turun', 'Motor melemah; catat tegangan saat mulai bermasalah.', ''),
+    ('T7', 'Benda di belakang saat mundur', 'Tidak terdeteksi. Catat sebagai batasan.', '')], [1.1, 5.4, 6.0, 3.5])
 heading('7.2 Besaran yang Dicatat', 2)
-for x in ['Jarak sensor saat perintah maju mulai ditolak.',
-          'Selang waktu dari jarak melewati ambang sampai motor berhenti.',
-          'Jarak fisik yang masih ditempuh robot setelah berhenti (ukur dengan penggaris).',
-          'Tingkat keberhasilan deteksi pada beberapa jarak, sudut, dan jenis benda.',
-          'Bias gyro saat diam dan perubahan yaw setelah satu putaran penuh.']: bullet(x)
-para('Di robot fisik, ulangi setiap pengujian minimal lima kali dan catat kecepatan, tegangan baterai, dan jenis lantai. Satu kali berhasil belum membuktikan apa-apa. Hasil di simulasi juga tidak boleh dipakai sebagai bukti bahwa robot nyata tidak akan menabrak. Keberhasilan deteksi ultrasonic sangat dipengaruhi material dan bentuk benda, sehingga angka dari penelitian lain tidak otomatis berlaku untuk robot Anda (Yanmida et al., 2023).')
-heading('7.3 Rubrik Penilaian', 2)
+for x in ['Jarak sensor saat robot mulai menghindar.',
+          'Jarak minimum ke penghalang selama uji (seberapa dekat robot sempat mendekat).',
+          'Selang waktu dari perintah berhenti sampai motor benar-benar diam.',
+          'Kesalahan jarak sensor terhadap penggaris pada beberapa jarak dan sudut penghalang.',
+          'Tegangan baterai saat uji dan kapan motor mulai melemah.']: bullet(x)
+para('Ulangi tiap uji minimal lima kali. Satu hasil bagus belum membuktikan apa-apa. Efektivitas ultrasonic dipengaruhi material dan bentuk target, sehingga hasil penelitian lain tidak otomatis berlaku untuk robot Anda (Yanmida et al., 2023).')
+heading('7.3 Troubleshooting', 2)
+heading('ESP32 tidak terdeteksi di WSL 2', 3)
+table(['Gejala', 'Solusi'], [
+    ('ls /dev/ttyUSB* kosong', 'Jalankan usbipd attach --wsl --busid <ID> di PowerShell Administrator.'),
+    ('permission denied: /dev/ttyUSB0', 'sudo usermod -aG dialout $USER, lalu restart WSL (wsl --shutdown).'),
+    ('Agent tidak terhubung setelah reset', 'Pastikan Partition Scheme Huge APP saat upload, dan jalankan Agent lebih dulu sebelum reset ESP32. LED GPIO 2 berkedip cepat berarti inisialisasi micro-ROS gagal.')], [5.4, 10.6])
+heading('Masalah motor dan baterai', 3)
+table(['Gejala', 'Solusi'], [
+    ('Motor tidak bergerak sama sekali', 'Ukur tegangan pada VM L298N, pastikan jumper ENA/ENB dilepas, dan ground bersama tersambung.'),
+    ('Satu roda berputar terbalik', 'Tukar dua kabel motor yang berlawanan arah saja.'),
+    ('Motor lemah saat baterai turun', 'Naikkan sedikit V_MIN (misalnya 90–100) atau isi ulang baterai.'),
+    ('Motor terlalu cepat atau panas', 'Turunkan V_MAX ke 130–150, terutama pada baterai 3S.'),
+    ('Robot belok kiri padahal harusnya kanan', 'Tukar kabel sisi kiri (OUT1/OUT2) dengan sisi kanan (OUT3/OUT4), atau periksa IN1 sampai IN4.')], [5.4, 10.6])
+heading('Build dan lingkungan ROS 2', 3)
+table(['Gejala', 'Solusi'], [
+    ('Rebuild package', 'cd ~/even-robot && source /opt/ros/humble/setup.bash && colcon build --packages-select ultrasonic_mobile_robot'),
+    ('Error AMENT_TRACE_SETUP_FILES', 'Jangan memakai set -u sebelum source /opt/ros/humble/setup.bash.'),
+    ('RViz2 atau Gazebo crash di WSL', 'Gunakan render software: LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb.')], [5.4, 10.6])
+heading('7.4 Rubrik Penilaian', 2)
 table(['Aspek', 'Bobot', 'Kriteria'], [
-    ('Pemahaman arsitektur', '20%', 'Bisa menjelaskan alur perintah, motor, IMU, dan ultrasonic.'),
-    ('Wiring dan keselamatan', '25%', 'Ground menyatu, ECHO diturunkan, daya motor benar, uji dengan roda terangkat.'),
-    ('Pengoperasian simulasi', '20%', 'Build, launch, dan teleop berjalan; data sensor dibaca.'),
-    ('Pengujian berhenti otomatis', '25%', 'Mencatat jarak berhenti, menguji data kedaluwarsa dan timeout.'),
-    ('Analisis', '10%', 'Membedakan data simulasi, data hardware, dan estimasi.')], [4.2, 2.0, 9.8])
+    ('Pemahaman arsitektur', '20%', 'Menjelaskan alur perintah, mixing, dan peran tiap komponen.'),
+    ('Wiring dan keselamatan', '25%', 'Ground menyatu, ECHO diturunkan, jumper sesuai mode daya, uji dengan roda terangkat.'),
+    ('Firmware dan micro-ROS', '20%', 'Upload berhasil, Agent terhubung, topic terlihat.'),
+    ('Pengujian penghindar rintangan', '25%', 'Mencatat jarak menghindar, uji sensor timeout dan watchdog.'),
+    ('Analisis', '10%', 'Membedakan hasil terukur dari asumsi, menyebut batasan.')], [4.2, 2.0, 9.8])
 doc.add_page_break()
 
 # ---------------------------------------------------------------- BAB VIII
-heading('BAB VIII. PENUTUP DAN PENGEMBANGAN', 1)
-para('Modul ini membawa Anda dari konsep gerak differential drive, ke simulasi, sampai firmware dan wiring. Simulasi cocok untuk memahami arah sumbu, data sensor, dan logika berhenti. Hardware menambah banyak hal yang tidak ada di simulasi: arus motor, tegangan yang jatuh di L298N, dead zone, noise sensor, kualitas Wi-Fi, dan posisi pemasangan sensor.')
-heading('Langkah Pengembangan', 2)
+heading('BAB VIII. PENGEMBANGAN LANJUTAN', 1)
+para('Bab ini merangkum bahan tambahan yang ada di repositori tetapi bukan bagian jalur utama modul: IMU, varian firmware Wi-Fi, dan simulasi Gazebo. Bahan ini cocok dikerjakan setelah Bab VI berjalan lancar.')
+heading('8.1 IMU', 2)
+para('IMU berisi gyroscope (kecepatan sudut) dan accelerometer (percepatan). Dari gyro sumbu vertikal bisa dihitung sudut hadap robot (yaw) dengan menjumlahkan kecepatan sudut terhadap waktu:')
+formula('ψ(t) ≈ ψ(0) + ∫ ωz dt')
+para('Gyro tidak pernah membaca persis nol saat diam; selalu ada bias kecil. Bias 0,5°/detik berarti yaw menyimpang 30° dalam satu menit meski robot tidak bergerak. Itu disebut drift. Cara menekannya: kalibrasi saat diam (firmware varian lanjutan mengambil 400 sampel di awal) dan jangan mengandalkan yaw absolut dalam waktu lama.')
+para('IMU tidak bisa dipakai mencari posisi X/Y. Percepatan harus diintegrasikan dua kali, dan offset 0,05 m/s² saja menghasilkan kesalahan sekitar ½ × 0,05 × 10² = 2,5 m setelah 10 detik. Penelitian odometri robot beroda memakai IMU sebagai pelengkap encoder roda (Kim et al., 2023; Sungkono et al., 2023). Kegunaan IMU yang realistis untuk robot ini adalah menjaga arah hadap lurus dan mengukur rotasi. Untuk jarak tempuh dibutuhkan encoder.')
+heading('8.2 Varian Firmware Wi-Fi dengan 2 L298N dan IMU', 2)
+para('Folder firmware/lanjutan/esp32_robot berisi firmware alternatif untuk robot tanpa kabel. Perbedaannya dengan firmware utama:')
+table(['Aspek', 'Firmware utama (Kode 6.1)', 'Varian lanjutan'], [
+    ('Transport', 'USB Serial 115200', 'Wi-Fi UDP, IP dan port di secrets.h'),
+    ('Driver', '1 L298N, motor diparalel per sisi', '2 L298N, satu kanal per motor'),
+    ('Sensor', 'HC-SR04', 'HC-SR04 + IMU MPU6050 (I²C 0x68)'),
+    ('Topic jarak', '/ultrasonic_distance (Float32, cm)', '/ultrasonic/range (Range, meter)'),
+    ('Pengaman jarak', 'Di laptop (node)', 'Di ESP32: maju diblokir ≤ 0,55 m'),
+    ('Skala /cmd_vel', 'Ternormalisasi −1..1', 'm/s dan rad/s (±0,35 dan ±1,2), memakai lebar roda 0,32 m'),
+    ('Pin', 'ENA 25, IN1 18, IN2 19, ENB 26, IN3 21, IN4 22', 'Lihat README di foldernya')], [3.2, 6.0, 6.8], size=8.2)
+para('Alasan memakai Wi-Fi: robot bebas bergerak tanpa kabel (lihat Mode 2 di 4.6), dan komputer bisa menerima banyak topic sensor. Kelemahannya, jaringan bisa lambat atau putus, sehingga timeout perintah di ESP32 menjadi wajib. BLE bisa jadi alternatif remote sederhana jarak dekat, tetapi tidak bisa langsung menggantikan micro-ROS: protokol GATT untuk perintah dan telemetri harus dirancang sendiri. Wiring varian ini ditunjukkan pada gambar berikut.')
+figure(FIG/'wiring-konseptual.png', 'Gambar 6. Wiring konseptual varian lanjutan (2 L298N + IMU). Pin detail ada di README folder varian.', 6.0)
+para('Karena varian ini memakai 2 L298N dan IMU, ia tidak cocok dengan wiring di Bab IV. Jangan mengupload varian ini ke robot yang dirakit sesuai Bab IV tanpa menyesuaikan pin.')
+heading('8.3 Simulasi Gazebo', 2)
+para('Paket src/even_robot_description berisi simulasi Gazebo Sim untuk robot 4 roda di world labirin, plus model URDF untuk RViz2. Simulasi ini berdiri sendiri dan tidak memakai topic dari Bab III: sensor ultrasonic dan IMU berada di Gazebo Transport (/ultrasonic/range, /imu/data) dan posisi robot di /model/even_robot/odometry. Panduan lengkapnya ada di doc/panduan-simulasi.md. Ringkasnya:')
+code('''
+source /opt/ros/humble/setup.bash
+cd ~/even-robot && colcon build --symlink-install
+source install/setup.bash
+ros2 launch even_robot_description simulation.launch.py
+ros2 run even_robot_description teleop_wasd.py      # terminal kedua
+''')
+para('Teleop WASD pada simulasi memblokir gerak maju bila jarak depan ≤ 0,55 m atau data sensor kedaluwarsa. Simulasi memakai roda ideal, jadi PWM, jatuh tegangan L298N, arus motor, dan baterai belum dimodelkan. Berhasil di simulasi belum berarti nilai PWM di hardware sudah pas.')
+callout('Catatan', 'Simulator RViz2 dengan node robot_simulator.py yang disebut di panduan acuan (package yang sama dengan obstacle_avoider) tidak termasuk di repositori ini. Simulasi yang tersedia di sini adalah Gazebo di atas.', 'FFF1DF')
+heading('8.4 Langkah Pengembangan', 2)
 reset_numbering()
-for x in ['Pastikan tipe chip IMU dan sesuaikan alamat serta register di firmware.',
-          'Pilih board ESP32 dan lakukan kompilasi dengan versi core dan micro_ros_arduino tertentu.',
-          'Uji motor satu per satu: ukur PWM minimum, arus, dan suhu L298N.',
-          'Tambahkan encoder agar bisa menghitung odometri roda dan menjalankan PID kecepatan.',
-          'Kalibrasi IMU saat diam. Jika perlu heading absolut, pertimbangkan magnetometer, dan perhatikan gangguan magnet dari motor.',
-          'Tambahkan tombol stop fisik dan sensor tambahan untuk belakang dan samping.',
-          'Pasang ros_gz bridge supaya data Gazebo muncul sebagai topic ROS dan bisa dilihat di RViz2.']: numbered(x)
-callout('Ringkasan', 'L298N mengatur arah dan daya motor, tetapi tanpa encoder kendalinya tetap open-loop. IMU baik untuk rotasi, bukan untuk posisi. Satu ultrasonic depan bisa mencegah tabrakan ke depan, namun tidak melindungi sisi dan belakang.')
+for x in ['Tambahkan pengaman jarak di firmware (bukan hanya di node), supaya robot berhenti walaupun laptop salah perintah.',
+          'Ganti pulseIn yang menahan loop sampai 30 ms dengan pembacaan berbasis interrupt atau timer.',
+          'Tambahkan encoder pada roda agar bisa menghitung odometri dan menjalankan PID kecepatan.',
+          'Pasang IMU, kalibrasi saat diam, lalu gunakan yaw untuk menjaga arah lurus.',
+          'Tambahkan sensor di samping dan belakang, atau tombol stop fisik.',
+          'Pindahkan ke Wi-Fi setelah mode USB stabil, dan sesuaikan catu daya (Mode 2).',
+          'Pasang ros_gz bridge agar data Gazebo muncul sebagai topic ROS dan bisa dilihat di RViz2.']: numbered(x)
+callout('Ringkasan', 'L298N mengatur arah dan daya motor, tetapi tanpa encoder kendalinya tetap open-loop. Satu ultrasonic depan bisa mencegah tabrakan ke depan, namun tidak melindungi sisi dan belakang. IMU dan encoder adalah langkah berikutnya bila robot perlu menjaga arah dan mengetahui jarak tempuh.')
 doc.add_page_break()
 
 # ---------------------------------------------------------------- Glosarium, latihan
 heading('GLOSARIUM', 1)
 table(['Istilah', 'Arti'], [
-    ('Accelerometer', 'Sensor percepatan. Membaca juga gravitasi.'),
-    ('Agent micro-ROS', 'Program di komputer yang meneruskan pesan dari ESP32 ke jaringan ROS 2.'),
-    ('Dead zone', 'Rentang PWM kecil yang belum cukup untuk memutar motor.'),
+    ('Agent micro-ROS', 'Program di laptop yang meneruskan pesan dari ESP32 ke jaringan ROS 2.'),
+    ('Dead zone', 'Rentang PWM kecil yang belum cukup memutar motor.'),
     ('Differential drive', 'Penggerak yang mengatur arah dari selisih kecepatan roda kiri dan kanan.'),
     ('Drift', 'Kesalahan estimasi yang membesar seiring waktu.'),
-    ('Duty cycle', 'Persentase waktu sinyal PWM berada pada kondisi aktif dalam satu siklus.'),
+    ('Duty cycle', 'Persentase waktu sinyal PWM aktif dalam satu siklus.'),
     ('Encoder', 'Sensor putaran roda atau motor.'),
-    ('Gyroscope', 'Sensor kecepatan sudut.'),
     ('H-bridge', 'Rangkaian yang bisa membalik arah arus motor.'),
-    ('IMU', 'Unit pengukuran inersia; gabungan accelerometer dan gyroscope.'),
-    ('Interlock', 'Aturan yang menahan aksi ketika syarat tertentu terjadi, misalnya larangan maju saat ada obstacle.'),
-    ('Odometri', 'Perkiraan gerak relatif robot, biasanya dari encoder roda.'),
+    ('IMU', 'Unit pengukuran inersia: accelerometer dan gyroscope.'),
+    ('Mixing', 'Menggabungkan perintah maju dan putar menjadi perintah tiap sisi roda.'),
     ('Open-loop', 'Kendali yang tidak mengukur hasilnya.'),
-    ('PWM', 'Pulse-width modulation; mengatur daya rata-rata dengan menyalakan-mematikan sinyal.'),
+    ('PWM', 'Pengaturan daya rata-rata dengan menyalakan-mematikan sinyal.'),
+    ('Pembagi tegangan', 'Dua resistor seri yang menurunkan tegangan sinyal, di sini 5 V menjadi 3,3 V.'),
     ('Topic', 'Kanal bertipe pesan pada ROS tempat publisher dan subscriber bertukar data.'),
+    ('Watchdog', 'Pengaman yang menghentikan motor bila perintah tidak datang dalam batas waktu.'),
     ('Yaw', 'Sudut hadap robot pada bidang lantai.')], [3.8, 12.2])
 heading('LATIHAN DAN KUNCI JAWABAN', 1)
 reset_numbering()
-for q in ['Roda kiri dan kanan berputar dengan kecepatan sama. Bagaimana gerak robot?',
-          'Hitung vL dan vR untuk v = 0,1 m/s dan ω = −0,5 rad/s dengan B = 0,32 m. Ke arah mana robot membelok?',
+for q in ['Roda kiri dan kanan menerima perintah sama. Bagaimana gerak robot?',
+          'Hitung vL dan vR untuk lin = 0,3 dan ang = −0,2. Ke arah mana robot membelok?',
           'Mengapa PWM 50% tidak sama dengan setengah RPM maksimum?',
-          'Data apa yang dibutuhkan untuk PID kecepatan motor?',
-          'Mengapa yaw dari gyro mengalami drift?',
-          'Apakah IMU saja cukup untuk mengetahui posisi X/Y? Jelaskan.',
-          'Waktu ECHO sebuah sensor 2,9 ms. Berapa jarak bendanya jika c = 343 m/s?',
-          'Apa yang dilakukan firmware pada perintah maju bila data jarak kedaluwarsa?',
-          'Mengapa ECHO 5 V tidak boleh langsung ke GPIO ESP32?',
-          'Apa beda Gazebo Sim dan RViz2?']: numbered(q)
+          'Hitung PWM kanan untuk vR = 0,5 dengan V_MIN = 80, V_MAX = 200, DEAD = 0,05 (map() bilangan bulat).',
+          'Mengapa jumper ENA dan ENB harus dilepas?',
+          'Mengapa ECHO HC-SR04 harus melewati pembagi tegangan? Berapa tegangannya setelah pembagi dengan 1 kΩ dan 2 kΩ?',
+          'Waktu ECHO 2,9 ms. Berapa jarak bendanya?',
+          'Apa yang dilakukan node bila jarak = −1?',
+          'Mengapa Agent harus dijalankan sebelum ESP32 di-reset?',
+          'Mengapa IMU saja tidak cukup untuk mengetahui posisi X/Y?']: numbered(q)
 heading('Kunci Jawaban', 2)
 reset_numbering()
 for a in ['Robot bergerak lurus (jika traksi dan motor seimbang).',
-          'vL = 0,1 − (−0,5)(0,16) = 0,18 m/s dan vR = 0,1 − 0,08 = 0,02 m/s. Sisi kiri lebih cepat, robot membelok ke kanan.',
+          'vL = 0,3 − (−0,2) = 0,5 dan vR = 0,3 + (−0,2) = 0,1. Sisi kiri lebih cepat, robot membelok ke kanan.',
           'Motor punya dead zone dan responsnya dipengaruhi beban, tegangan, dan gesekan; hubungan PWM terhadap RPM tidak linear.',
-          'Target RPM dan RPM terukur, misalnya dari encoder.',
-          'Gyro punya bias kecil. Saat diintegrasikan terhadap waktu, bias itu menumpuk menjadi kesalahan sudut.',
-          'Tidak. Integrasi percepatan dua kali membuat kesalahan membesar sangat cepat. Diperlukan sensor lain seperti encoder.',
-          'd = 343 × 0,0029 / 2 ≈ 0,50 m.',
-          'Gerak maju diblokir (v dijadikan 0) sampai ada data baru yang valid.',
-          'GPIO ESP32 bekerja di 3,3 V dan dapat rusak oleh sinyal 5 V.',
-          'Gazebo menghitung fisika dan sensor; RViz2 menampilkan data ROS tanpa fisika.']: numbered(a)
+          '(500 − 50) × (200 − 80) / (1000 − 50) + 80 = 450 × 120 / 950 + 80 = 56 + 80 = 136.',
+          'Jumper menghubungkan pin enable ke 5 V, sehingga PWM dari ESP32 tidak berpengaruh dan motor hanya bisa berputar penuh.',
+          'GPIO ESP32 hanya tahan 3,3 V sedangkan ECHO 5 V. Hasil: 5 × 2/(1+2) ≈ 3,3 V.',
+          'd = 0,034 × 2900 / 2 ≈ 49,3 cm.',
+          'Node menerbitkan Twist nol sehingga robot berhenti, dan menulis peringatan "Sensor timeout".',
+          'Setelah reset ESP32 langsung mencoba membuat sesi dengan Agent. Jika Agent belum ada, inisialisasi gagal dan firmware masuk errLoop.',
+          'Posisi dari percepatan membutuhkan integrasi dua kali sehingga kesalahan membesar sangat cepat. Diperlukan sensor lain seperti encoder.']: numbered(a)
 doc.add_page_break()
 
 # ---------------------------------------------------------------- Pustaka
@@ -655,9 +758,9 @@ for lead, journal, details in references:
     p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(1.0); p.paragraph_format.first_line_indent = Cm(-1.0); p.paragraph_format.space_after = Pt(8)
     p.add_run(lead); run = p.add_run(journal); run.italic = True; p.add_run(details)
 
-doc.core_properties.title = 'Modul Pembelajaran Robot Mobile 4 Roda Berbasis ESP32'
-doc.core_properties.subject = 'ESP32, L298N, IMU MPU, ultrasonic, micro-ROS, ROS 2, Gazebo'
+doc.core_properties.title = 'Modul Pembelajaran Robot Mobile 4 Roda Berbasis ESP32 dan micro-ROS'
+doc.core_properties.subject = 'ESP32, L298N, HC-SR04, micro-ROS, ROS 2'
 doc.core_properties.author = 'UKM Robotika Telkom University Surabaya'
-doc.core_properties.keywords = 'modul, robot mobile, ESP32, micro-ROS, Gazebo, IMU, ultrasonic'
+doc.core_properties.keywords = 'modul, robot mobile, ESP32, micro-ROS, ROS 2, ultrasonic'
 doc.save(OUT)
 print(OUT)

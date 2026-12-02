@@ -1,47 +1,52 @@
 # Firmware ESP32 dan micro-ROS
 
-Firmware prototipe ada di [`firmware/esp32/esp32_robot.ino`](../firmware/esp32/esp32_robot.ino). Ia menghubungkan hardware dengan topic ROS 2 yang sama seperti di simulasi.
+Firmware utama: [`firmware/mobile_robot_ros/mobile_robot_ros.ino`](../firmware/mobile_robot_ros/mobile_robot_ros.ino) (Kode 6.1). Pengujian awal tanpa ROS: [`firmware/robot_test/robot_test.ino`](../firmware/robot_test/robot_test.ino) (Kode 5.2). Keduanya belum dikompilasi di board fisik oleh penyusun repositori ini, jadi lakukan uji bertahap.
 
-## Yang dikerjakan firmware
+## Fungsi
 
-- Menerima `geometry_msgs/msg/Twist` dari `/cmd_vel` lewat micro-ROS UDP/Wi-Fi.
-- Mengubah `linear.x` dan `angular.z` menjadi nilai motor kiri dan kanan, lalu ke PWM dan pin arah L298N. Semua open-loop karena belum ada encoder.
-- Membaca IMU (register kompatibel MPU6050) setiap 10 ms dan menerbitkan `/imu/data`. Roll dan pitch diperkirakan dengan complementary filter, yaw dari integrasi gyro sehingga bisa drift.
-- Membaca ultrasonic setiap 100 ms dan menerbitkan `/ultrasonic/range`.
-- Menghentikan gerak maju bila jarak ≤ 0,55 m atau data jarak lebih tua dari 500 ms.
-- Menghentikan semua motor bila tidak ada `/cmd_vel` selama 500 ms.
+- Menerbitkan `/ultrasonic_distance` (`std_msgs/Float32`, cm) setiap 100 ms. Nilai −1 berarti tidak ada echo dalam 30 ms.
+- Berlangganan `/cmd_vel` (`geometry_msgs/Twist`) dan melakukan mixing `vL = lin − ang`, `vR = lin + ang` (dipotong −1…1).
+- Mengubah |v| menjadi PWM 80–200 (`V_MIN`–`V_MAX`), dengan dead band `DEAD = 0,05`.
+- Watchdog: motor berhenti bila tidak ada perintah selama 500 ms.
+- Kompatibel ESP32 Arduino Core 2.x dan 3.x (`ESP_ARDUINO_VERSION_MAJOR`).
+- Bila inisialisasi micro-ROS gagal, motor dihentikan dan LED di GPIO 2 berkedip cepat.
 
-## Perhitungan motor
+## Pin
 
-Dengan lebar roda `TRACK_WIDTH = 0,32 m`, batas `MAX_LINEAR = 0,35 m/s` dan `MAX_ANGULAR = 1,2 rad/s`:
+| Fungsi | GPIO |
+| --- | --- |
+| ENA / IN1 / IN2 (kiri) | 25 / 18 / 19 |
+| ENB / IN3 / IN4 (kanan) | 26 / 21 / 22 |
+| TRIG / ECHO | 32 / 35 |
+| LED | 2 |
 
-```text
-kiri  = (v − ω·0,16) / 0,35
-kanan = (v + ω·0,16) / 0,35        (dipotong ke −1 … +1)
-duty  = 55 + |nilai| × 200
+## Parameter penting
+
+| Konstanta | Nilai | Arti |
+| --- | --- | --- |
+| `V_MAX` | 200 | PWM tertinggi. Turunkan ke 130–150 untuk baterai 3S. |
+| `V_MIN` | 80 | PWM terkecil yang memutar motor. Naikkan bila motor lemah. |
+| `DEAD` | 0,05 | Perintah di bawah ini dianggap nol. |
+| `CMD_TIMEOUT_MS` | 500 | Batas waktu watchdog. |
+| `PWM_FREQ` | 1000 | Frekuensi PWM (Hz). |
+
+## Upload
+
+Arduino IDE: board **ESP32 Dev Module**, Partition Scheme **Huge APP (3MB No OTA/1MB SPIFFS)**, library `micro_ros_arduino` v2.0.7-humble. Arduino CLI:
+
+```powershell
+$FQBN = "esp32:esp32:esp32:PartitionScheme=huge_app"
+arduino-cli compile --fqbn $FQBN firmware\mobile_robot_ros
+arduino-cli upload  --fqbn $FQBN --port COM3 firmware\mobile_robot_ros
 ```
 
-Contoh: v = 0,2 dan ω = 1,0 memberi kiri 0,11 (duty ≈ 77) dan kanan 1,0 (duty 255).
+Partition Scheme Huge APP penting karena library micro-ROS besar. Cara menjalankan Agent dan node ada di [panduan-menjalankan-robot.md](panduan-menjalankan-robot.md).
 
-## Konfigurasi
+## Batasan
 
-Pin GPIO hanya contoh. Tabel pin dan wiring ada di [`firmware/esp32/README.md`](../firmware/esp32/README.md) dan [wiring-esp32-l298n.md](wiring-esp32-l298n.md). Salin `secrets.h.example` menjadi `secrets.h`, isi SSID, password, IP komputer agent, dan port. Jangan commit `secrets.h`.
+- Tidak ada pengaman jarak di firmware. Keputusan menghindar ada di node `obstacle_avoider` di laptop.
+- `pulseIn` menahan loop hingga 30 ms.
+- Open-loop: tidak ada encoder dan tidak ada PID kecepatan.
+- Ini firmware prototipe, bukan sistem keselamatan final. Uji dengan roda terangkat lebih dulu.
 
-Kompilasi belum diuji pada board fisik karena model ESP32 dan versi `micro_ros_arduino` belum ditentukan. Kode mengasumsikan Arduino-ESP32 core 3.x dan IMU dengan WHO_AM_I `0x68`.
-
-## Menjalankan
-
-Di komputer ROS 2, jalankan agent:
-
-```bash
-ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
-```
-
-Kirim perintah uji:
-
-```bash
-ros2 topic pub /cmd_vel geometry_msgs/msg/Twist \
-  "{linear: {x: 0.15}, angular: {z: 0.0}}" -r 10
-```
-
-Opsi `-r 10` mengirim perintah 10 kali per detik. Itu perlu karena perintah dianggap kedaluwarsa setelah 500 ms. Bila publisher dihentikan, motor ikut berhenti. Uji pertama selalu dengan roda terangkat. Pengaman ultrasonic hanya mengawasi arah depan dan belum setara sistem keselamatan final.
+Varian lanjutan (Wi-Fi, 2 L298N, IMU, pengaman jarak lokal) ada di [firmware/lanjutan/esp32_robot](../firmware/lanjutan/esp32_robot/README.md).

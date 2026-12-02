@@ -1,41 +1,42 @@
 # Arsitektur Robot Mobile
 
-## Tujuan
+## Gambaran
 
-Workspace ini adalah tahap awal robot mobile empat roda: simulasi di Gazebo lebih dulu, lalu hardware berbasis ESP32, driver L298N, satu IMU, dan satu ultrasonic menghadap depan. Komunikasi Wi-Fi dengan micro-ROS dipakai untuk menghubungkan robot ke ROS 2.
+Robot 4 roda yang digerakkan satu L298N, dikendalikan ESP32, dengan satu sensor jarak HC-SR04 di depan. Laptop menjalankan ROS 2 Humble dan micro-ROS Agent; ESP32 terhubung lewat USB Serial 115200 baud.
 
 ## Komponen dan perannya
 
 | Komponen | Peran |
 | --- | --- |
-| ESP32 | Menerima perintah, mengatur pin arah dan PWM motor, membaca sensor. |
-| L298N (2 modul) | Menyalurkan daya baterai ke motor sesuai sinyal arah dan PWM dari ESP32. |
-| IMU | Mengukur percepatan dan kecepatan sudut; dipakai untuk orientasi dan perubahan arah. |
-| Ultrasonic depan | Mengukur jarak ke benda di depan; dasar pengaman gerak maju. |
-| Gazebo Sim | Mensimulasikan gerak, sensor, dan obstacle. |
-| RViz2 | Menampilkan model URDF dan TF. Belum mengikuti posisi robot di Gazebo. |
+| ESP32 DevKit V1 | Menerima `/cmd_vel`, mengatur pin arah dan PWM, membaca HC-SR04, menerbitkan jarak. |
+| L298N (1 modul) | Menyalurkan daya baterai ke motor. Kanal A untuk dua motor kiri, kanal B untuk dua motor kanan. |
+| HC-SR04 | Mengukur jarak benda di depan. ECHO diturunkan ke 3,3 V dengan pembagi 1 kΩ / 2 kΩ. |
+| Baterai Li-Ion | Daya motor (2S atau 3S). |
+| Laptop | micro-ROS Agent, node `obstacle_avoider`, teleop, dan monitor topic. |
 
-## Alur kendali di simulasi
-
-```text
-Keyboard WASD ─► teleop_wasd.py ─► /safe_cmd_vel ─► DiffDrive Gazebo ─► robot
-                      ▲
-                      └── /ultrasonic/range (blokir maju bila dekat)
-```
-
-Skrip teleop membaca tombol, memeriksa jarak depan, lalu menerbitkan perintah ke `/safe_cmd_vel`. Plugin DiffDrive mengubahnya menjadi putaran roda. Bila jarak depan 0,55 m atau kurang, atau data sensor hilang atau kedaluwarsa, komponen maju diubah menjadi nol. Mundur dan belok tetap boleh karena sensor hanya menghadap depan, dan operator butuh cara untuk keluar dari jalan buntu.
-
-## Alur hardware
+## Alur data
 
 ```text
-Komputer ROS 2 + micro-ROS Agent ◄── Wi-Fi/UDP ──► ESP32
-                                                    ├── PWM + arah ─► L298N ─► 4 motor
-                                                    ├── I²C ◄─ IMU
-                                                    └── TRIG/ECHO ◄─► ultrasonic
+HC-SR04 ─► ESP32 ──/ultrasonic_distance (Float32, cm, 10 Hz)──► obstacle_avoider
+                                                                      │
+ESP32 ◄──────────────/cmd_vel (Twist)────────────────────────────────┘
+  │ mixing: vL = lin − ang, vR = lin + ang
+  ▼
+L298N ─► 2 motor kiri (OUT1/2) + 2 motor kanan (OUT3/4)
 ```
 
-Pin dan wiring contoh ada di [wiring-esp32-l298n.md](wiring-esp32-l298n.md), dan perilaku firmware di [firmware-esp32.md](firmware-esp32.md).
+Logika node: jarak < 25 cm → `linear.x = −0,5`, `angular.z = 0,2` (mundur sambil belok kiri); jarak ≥ 25 cm → `linear.x = 0,4` (maju); jarak −1 (tidak ada echo) → berhenti.
 
-## Batasan keselamatan
+## Pengaman
 
-Pengaman pada teleop simulasi tidak otomatis berlaku di hardware. Di robot nyata, keputusan berhenti harus dijalankan di ESP32 dengan timeout perintah, timeout sensor, dan idealnya tombol stop fisik. Satu sensor depan tidak melihat samping dan belakang, jadi robot tetap perlu diawasi saat diuji.
+- **Watchdog 500 ms** di firmware: tanpa `/cmd_vel` baru, motor berhenti.
+- Node mengirim Twist nol saat keluar.
+- Keputusan menghindar ada di laptop, bukan di ESP32. Bila ada sumber lain yang mengirim "maju", firmware tidak menahannya.
+- Hanya sisi depan terpantau. Mundur ke arah belakang tidak dijaga.
+- `pulseIn` menahan loop hingga 30 ms saat menunggu echo.
+
+Pengaman jarak lokal di ESP32 tersedia pada varian lanjutan ([firmware/lanjutan/esp32_robot](../firmware/lanjutan/esp32_robot/README.md)).
+
+## Bahan lanjutan
+
+IMU, firmware Wi-Fi dengan 2 L298N, dan simulasi Gazebo dibahas di [imu-dan-ultrasonic.md](imu-dan-ultrasonic.md), [koneksi-wireless.md](koneksi-wireless.md), dan [panduan-simulasi.md](panduan-simulasi.md).

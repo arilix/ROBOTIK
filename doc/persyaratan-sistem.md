@@ -1,68 +1,61 @@
 # Persyaratan Sistem
 
-Daftar perangkat lunak dan hardware untuk menjalankan simulasi dan menyiapkan prototipe robot. Bagian hardware masih rancangan awal, jadi pin dan kompatibilitas komponen harus dicek pada unit yang Anda pakai.
+## 1. Komputer
 
-## 1. Komputer untuk simulasi
-
-### Hardware
+Lingkungan acuan: **Windows 11 + WSL 2 (Ubuntu 22.04) + ROS 2 Humble**. Linux Ubuntu 22.04 biasa juga bisa; langkah `usbipd` hanya diperlukan di Windows.
 
 | Bagian | Minimum praktis | Disarankan |
 | --- | --- | --- |
 | Prosesor | CPU 64-bit, 4 thread | 4 core atau lebih |
-| Memori | 8 GB RAM | 16 GB bila Gazebo, RViz2, dan editor dibuka bersamaan |
+| Memori | 8 GB | 16 GB bila simulasi Gazebo dipakai |
 | Penyimpanan | 5 GB kosong | 10 GB atau lebih |
-| Grafis | OpenGL yang didukung driver | GPU dengan OpenGL 3.3+ |
-| Jaringan | Koneksi lokal | Wi-Fi/LAN stabil yang mengizinkan UDP antarperangkat |
+| Grafis | OpenGL yang didukung driver | Hanya perlu bila memakai Gazebo/RViz2 |
 
-Angka ini perkiraan awal, bukan hasil benchmark atau syarat resmi Gazebo/ROS 2. Beban naik bila model, sensor, atau world makin kompleks.
+Angka ini perkiraan awal, bukan syarat resmi ROS 2 atau Gazebo.
 
 ### Software
 
-- Ubuntu 22.04 64-bit.
-- ROS 2 Humble dan `colcon`.
-- Paket ROS 2: `xacro`, `robot_state_publisher`, `joint_state_publisher_gui`, `rviz2`, `launch`, `launch_ros`.
-- Gazebo Sim. Workspace dikembangkan pada versi 8.15.0, dan versi plugin harus cocok dengan Gazebo yang terpasang.
-- Python 3 dengan binding Gazebo Transport (`gz.transport13` dan `gz.msgs10`) untuk teleop WASD.
-- `micro_ros_agent` di komputer host bila firmware dipakai.
+- ROS 2 Humble Desktop (`/opt/ros/humble`) dan `colcon`.
+- micro-ROS Agent (`micro-ros-agent`), dibangun dari source di `~/microros_ws`.
+- `teleop_twist_keyboard` (opsional, untuk kendali manual).
+- Windows: Arduino IDE atau Arduino CLI, dan `usbipd-win` (`winget install --exact dorssel.usbipd-win`).
+- Library Arduino `micro_ros_arduino` v2.0.7-humble.
+- Hanya untuk simulasi lanjutan: Gazebo Sim (dikembangkan pada 8.15.0), `xacro`, `robot_state_publisher`, `joint_state_publisher_gui`, `rviz2`, dan binding Python Gazebo Transport.
 
-## 2. Toolchain firmware
+Verifikasi:
 
-- Board ESP32 dengan Wi-Fi, I²C, GPIO, dan PWM LEDC. Firmware memakai API Arduino-ESP32 core 3.x.
-- Arduino IDE atau toolchain Arduino yang setara.
-- Library `micro_ros_arduino` untuk board ESP32 yang menyertakan `geometry_msgs` dan `sensor_msgs`.
-- micro-ROS Agent UDP di komputer, dengan port sama seperti `AGENT_PORT` di `firmware/esp32/secrets.h`.
-- File `secrets.h` lokal berisi SSID, password, dan IP agent. Jangan di-commit.
+```powershell
+wsl -d Ubuntu-22.04 -- bash -lc "ros2 --version"
+wsl -d Ubuntu-22.04 -- micro-ros-agent --help
+arduino-cli version
+arduino-cli lib list | Select-String micro_ros
+```
 
-Kompilasi belum diverifikasi pada board dan versi library tertentu. Lihat [panduan firmware](firmware-esp32.md).
+## 2. Arduino
+
+- Board: ESP32 Dev Module (ESP32 Arduino Core 2.x atau 3.x).
+- Partition Scheme: Huge APP (3MB No OTA/1MB SPIFFS).
+- Port COM ESP32 terbaca di Device Manager (driver USB-serial CP210x/CH340 sesuai board).
+
+Firmware belum diverifikasi kompilasi di board fisik oleh penyusun repositori. Lihat [firmware-esp32.md](firmware-esp32.md).
 
 ## 3. Komponen robot
 
 | Komponen | Jumlah | Catatan |
 | --- | --- | --- |
-| ESP32 | 1 | Pin map hanya contoh. Cek pin strapping, pin flash, dan pin input-only. |
-| L298N | 2 | Satu kanal per motor. Arus stall motor harus masih dalam batas driver dan pendinginannya. |
-| Motor DC + gearbox + roda | 4 | Tegangan dan arus cocok dengan driver dan baterai. Belum ada encoder. |
-| IMU MPU | 1 | Firmware mengasumsikan register MPU6050, alamat `0x68`, WHO_AM_I `0x68`. Cocokkan dengan chip sebenarnya. |
-| Ultrasonic | 1 | Kelas HC-SR04 menghadap depan. ECHO 5 V harus diturunkan ke 3,3 V. |
-| Baterai motor | 1 | Tentukan dari tegangan dan arus stall motor. |
-| Kabel, regulator, pembagi tegangan | secukupnya | Ground bersama wajib. Cek tegangan modul IMU. |
+| ESP32 DevKit V1 | 1 | Logika 3,3 V. |
+| L298N | 1 | Dual H-bridge, 2 A per kanal (batas teoretis, perhatikan panas). |
+| Motor DC gearbox 3–6 V (1:48) + roda | 4 | Dua kiri, dua kanan, dipasang paralel per sisi. |
+| HC-SR04 | 1 | Di depan chassis, ECHO lewat pembagi tegangan. |
+| Resistor 1 kΩ dan 2 kΩ | 1 set | Pembagi ECHO. |
+| Baterai Li-Ion pack (JST) | 1 | 2S atau 3S; ukur tegangannya dulu. |
+| Chassis 4 roda, saklar ON/OFF, kabel jumper, kabel USB Micro-B | secukupnya | |
+| Buck converter 5 V (LM2596/MP1584) | 1 | Hanya untuk mode tanpa USB. |
 
-Karena belum ada encoder, PWM motor bersifat open-loop dan tidak ada umpan balik RPM. IMU membantu membaca rotasi, tetapi tidak memberi posisi X/Y absolut.
+Tidak ada encoder dan IMU pada rancangan utama, jadi kendali motor open-loop.
 
-## 4. Jaringan untuk micro-ROS
+## 4. Catatan lingkungan repositori
 
-- ESP32 dan komputer agent berada di jaringan yang bisa saling menjangkau.
-- UDP port `8888` terbuka, sesuai konfigurasi firmware dan agent.
-- Hindari Wi-Fi guest atau access point dengan client isolation.
-- IP komputer agent harus tetap, atau `secrets.h` diperbarui bila berubah.
-- Jalankan agent sebelum mengirim perintah. Firmware berhenti bila tidak ada `/cmd_vel` selama 500 ms.
-
-## 5. Status environment saat ini
-
-Workspace dibuat dan Gazebo/RViz2 dijalankan pada Linux x86_64 dengan ROS 2 Humble dan Gazebo Sim 8.15.0. Yang belum:
-
-- Firmware belum diupload ke ESP32 fisik.
-- Tipe board, L298N, IMU, dan ultrasonic belum ditentukan.
-- `ros_gz` belum terpasang, jadi topic sensor dan odometri masih di Gazebo Transport.
-- RViz2 belum mengikuti posisi robot di Gazebo.
-- Kebutuhan daya dan performa akhir baru bisa ditentukan setelah motor, baterai, dan chassis dipilih.
+- Package `ultrasonic_mobile_robot` sudah diuji build dan berjalan di ROS 2 Humble.
+- Firmware belum diupload ke ESP32 fisik oleh penyusun.
+- Simulator RViz2 yang disebut di panduan acuan (`robot_simulator.py`) tidak ada di repositori ini; simulasi yang tersedia adalah Gazebo (lanjutan).
