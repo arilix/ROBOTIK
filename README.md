@@ -57,6 +57,7 @@ Pada odometri, posisi ada di `pose.position.x` dan `pose.position.y`.
 ## Dokumentasi
 
 - [Persyaratan sistem](doc/persyaratan-sistem.md)
+- [Wiring ESP32 dan komponen](doc/wiring-esp32-l298n.md)
 - [Pengenalan dan materi dasar](doc/pengenalan-dan-materi-dasar.md)
 - [Pemilihan koneksi Wi-Fi atau BLE](doc/koneksi-wireless.md)
 - [Firmware ESP32 dan micro-ROS](doc/firmware-esp32.md)

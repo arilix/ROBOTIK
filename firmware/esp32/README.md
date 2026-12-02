@@ -37,6 +37,8 @@ Pin tersebut contoh, bukan pin wajib. Cocokkan dengan board dan ubah struct moto
 
 ## Wiring penting
 
+Lihat diagram dan pemetaan kabel lengkap di [dokumen wiring ESP32/L298N](../../doc/wiring-esp32-l298n.md).
+
 - Gunakan dua L298N, satu kanal untuk setiap motor. Pastikan arus stall motor dan panas masih sesuai rating driver.
 - Satukan ground ESP32, L298N, catu motor, IMU, dan ultrasonic.
 - Motor memakai catu daya motor tersendiri; jangan ambil daya motor dari pin ESP32.
