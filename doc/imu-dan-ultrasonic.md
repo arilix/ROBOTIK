@@ -1,37 +1,35 @@
-# Pemanfaatan IMU MPU dan Sensor Ultrasonic
+# Pemanfaatan IMU dan Sensor Ultrasonic
 
-## IMU MPU
+## IMU
 
-IMU menghasilkan data percepatan linear dan kecepatan sudut. Data gyro pada sumbu vertikal dapat membantu mengetahui seberapa cepat robot berputar. Orientasi yaw dapat diperkirakan dengan mengintegrasikan gyro, tetapi bias kecil akan menumpuk menjadi drift. Kalibrasi saat diam dan pemeriksaan tanda sumbu diperlukan.
+IMU memberi dua jenis data: kecepatan sudut dari gyroscope dan percepatan dari accelerometer. Gyro sumbu vertikal memberi tahu seberapa cepat robot berputar. Menjumlahkannya terhadap waktu menghasilkan yaw, tetapi karena gyro selalu punya bias kecil, yaw lama-lama melenceng (drift). Contoh: bias 0,5°/detik berarti penyimpangan 30° dalam satu menit meski robot diam. Karena itu gyro dikalibrasi saat robot diam (firmware mengambil 400 sampel di awal) dan tanda sumbunya perlu dicek.
 
-IMU tidak mengukur posisi X/Y secara langsung. Mengintegrasikan percepatan dua kali untuk mendapatkan posisi menyebabkan kesalahan cepat membesar. Di simulasi, posisi dapat dibaca dari odometri roda Gazebo; itu bukan posisi yang dihitung dari IMU. Di perangkat keras tanpa encoder atau sumber posisi lain, jarak dan posisi hanya perkiraan.
+Posisi X/Y tidak bisa diambil dari IMU. Percepatan harus diintegrasikan dua kali, dan offset 0,05 m/s² saja sudah menghasilkan sekitar 2,5 m kesalahan setelah 10 detik. Di simulasi, posisi berasal dari odometri roda Gazebo, bukan dari IMU. Di hardware tanpa encoder, jarak dan posisi hanya perkiraan kasar.
 
-Topic IMU simulasi saat ini adalah Gazebo Transport `/imu/data`:
+Membaca IMU di simulasi:
 
 ```bash
 gz topic -e -t /imu/data
 ```
 
-## Satu ultrasonic di depan
+## Ultrasonic
 
-Sensor simulasi menghadap sumbu maju robot dan menghasilkan satu ray jarak dalam rentang 0,02 sampai 4 m, pada 10 Hz. Ini pendekatan untuk sensor ultrasonic, bukan model akustik detail. Ukuran permukaan, sudut, bahan, dan bentuk objek nyata dapat membuat hasil sensor berbeda.
+Sensor mengukur waktu pulang-pergi gelombang suara, lalu jaraknya `d = c × Δt / 2` (c ≈ 343 m/s). Waktu 3,2 ms berarti sekitar 0,55 m, tepat ambang berhenti robot.
 
-Topic sensor:
+Di simulasi, sensor ini berupa satu ray yang menghadap ke depan, dengan rentang 0,02–4 m pada 10 Hz. Ini pendekatan sederhana, bukan model akustik, jadi sudut dan bahan permukaan nyata bisa membuat hasil hardware berbeda.
 
 ```bash
 gz topic -e -t /ultrasonic/range
 ```
 
-Node teleop menghentikan perintah maju pada jarak 0,55 m atau kurang. Data yang hilang atau terlalu lama juga memblokir gerak maju. Nilai ini adalah ambang simulasi awal dan harus disetel lagi berdasarkan kecepatan, jarak pengereman, pemasangan sensor, serta variasi pembacaan perangkat nyata.
+Teleop menghentikan perintah maju pada jarak 0,55 m atau kurang, dan juga bila data hilang atau terlalu lama. Angka 0,55 m hanya nilai awal. Jarak aman yang sebenarnya bergantung pada kecepatan, bobot, dan waktu respons, sehingga harus diukur di robot dan diberi margin.
 
-Satu sensor depan tidak melindungi robot ketika mundur atau saat bagian samping bergerak ke arah rintangan. Perangkat keras sebaiknya memiliki perilaku berhenti lokal di ESP32, sehingga keselamatan dasar tidak bergantung pada Wi-Fi atau komputer remote.
+Satu sensor depan tidak melindungi saat robot mundur atau saat sisinya mendekati rintangan. Di hardware, pengaman berhenti harus berjalan di ESP32 sendiri supaya tidak bergantung pada Wi-Fi atau komputer.
 
-## Posisi simulasi
-
-Odometri Gazebo tersedia pada:
+## Posisi di simulasi
 
 ```bash
 gz topic -e -t /model/even_robot/odometry
 ```
 
-Lihat bagian `pose.position.x` dan `pose.position.y`. Pose ini berasal dari model differential-drive simulasi. Paket `ros_gz` belum tersedia di lingkungan pengembangan ini, sehingga IMU, ultrasonic, dan odometri masih berada di Gazebo Transport dan belum menjadi topic ROS untuk RViz2.
+Baca `pose.position.x` dan `pose.position.y`. Nilai ini dihitung plugin differential drive dari putaran roda simulasi. Karena `ros_gz` belum tersedia, IMU, ultrasonic, dan odometri masih di Gazebo Transport dan belum menjadi topic ROS untuk RViz2.

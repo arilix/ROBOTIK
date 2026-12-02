@@ -1,6 +1,6 @@
 # Even Robot
 
-Workspace ROS 2 Humble untuk simulasi robot mobile 4 roda dengan ESP32, L298N, IMU MPU, dan satu sensor ultrasonic depan. Tahap saat ini berfokus pada model robot di Gazebo Sim, world labirin, visualisasi URDF di RViz2, teleop WASD, dan interlock ultrasonic.
+Workspace ROS 2 Humble untuk robot mobile empat roda dengan ESP32, dua L298N, IMU MPU, dan satu ultrasonic di depan. Tahap sekarang mencakup simulasi di Gazebo Sim (world labirin), visualisasi URDF di RViz2, teleop WASD dengan pengaman ultrasonic, dan firmware ESP32 prototipe.
 
 ## Mulai cepat
 
@@ -13,13 +13,13 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-Jalankan Gazebo Sim:
+Jalankan Gazebo:
 
 ```bash
 ros2 launch even_robot_description simulation.launch.py
 ```
 
-Jalankan kendali keyboard di terminal kedua:
+Di terminal kedua, jalankan teleop keyboard:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -27,22 +27,20 @@ source ~/even-robot/install/setup.bash
 ros2 run even_robot_description teleop_wasd.py
 ```
 
-Tekan `W/S` untuk maju/mundur, `A/D` untuk belok, `Space` atau `X` untuk berhenti, dan `Q` untuk keluar. Perintah terus aktif sampai tombol lain ditekan. Gerak maju diblokir saat sensor depan membaca jarak 0,55 m atau kurang, atau ketika data sensor hilang/kedaluwarsa.
+`W`/`S` maju/mundur, `A`/`D` belok, `Space` atau `X` berhenti, `Q` keluar. Perintah bertahan sampai tombol lain ditekan. Gerak maju diblokir saat jarak depan 0,55 m atau kurang, atau data sensor hilang.
 
-Untuk menampilkan model URDF di RViz2, jalankan di terminal lain:
+Untuk melihat model di RViz2:
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/even-robot/install/setup.bash
 ros2 launch even_robot_description rviz.launch.py
 ```
 
 ## Peran komponen
 
-- **ESP32 + L298N:** rancangan hardware menggunakan sinyal arah dan PWM untuk motor DC. Belum ada PID kecepatan motor karena belum direncanakan encoder roda.
-- **IMU MPU:** untuk membaca rotasi dan orientasi, terutama yaw. IMU tidak memberi posisi X/Y absolut; integrasi percepatan akan mengalami drift.
-- **Ultrasonic:** satu sensor menghadap ke depan. Interlock simulasi menghentikan perintah maju saat obstacle dekat; sisi dan belakang tidak terawasi sensor ini.
-- **Odometri Gazebo:** memberi posisi simulasi dari model roda. Ini bukan posisi hasil perhitungan IMU dan belum tersedia sebagai odometri hardware.
+- **ESP32 + L298N:** ESP32 memberi sinyal arah dan PWM, L298N menyalurkan daya ke motor. Belum ada PID kecepatan karena belum ada encoder.
+- **IMU:** membaca rotasi dan orientasi (terutama yaw). Tidak memberi posisi X/Y, karena integrasi percepatan cepat drift.
+- **Ultrasonic:** satu sensor menghadap depan. Sisi dan belakang tidak terpantau.
+- **Odometri Gazebo:** posisi simulasi dari putaran roda, bukan dari IMU.
 
 ## Topic Gazebo
 
@@ -52,22 +50,26 @@ gz topic -e -t /ultrasonic/range
 gz topic -e -t /model/even_robot/odometry
 ```
 
-Pada odometri, posisi ada di `pose.position.x` dan `pose.position.y`.
+Posisi robot ada di `pose.position.x` dan `pose.position.y` pada odometri.
 
 ## Dokumentasi
 
-- [Modul pembelajaran robot mobile (PDF)](doc/modul-robot-mobile.pdf)
-- [Modul pembelajaran robot mobile (DOCX)](doc/modul-robot-mobile.docx)
-- [Persyaratan sistem](doc/persyaratan-sistem.md)
-- [Wiring ESP32 dan komponen](doc/wiring-esp32-l298n.md)
+Mulai dari modul lengkap, lalu baca dokumen lain sesuai kebutuhan.
+
+- Modul pembelajaran: [PDF](doc/modul-robot-mobile.pdf) · [DOCX](doc/modul-robot-mobile.docx)
 - [Pengenalan dan materi dasar](doc/pengenalan-dan-materi-dasar.md)
-- [Pemilihan koneksi Wi-Fi atau BLE](doc/koneksi-wireless.md)
-- [Firmware ESP32 dan micro-ROS](doc/firmware-esp32.md)
 - [Arsitektur robot](doc/arsitektur-robot.md)
-- [L298N dan kendali motor tanpa PID kecepatan](doc/l298n-dan-kendali-motor.md)
-- [Pemanfaatan IMU dan ultrasonic](doc/imu-dan-ultrasonic.md)
-- [Panduan simulasi dan hasil pengujian interlock](doc/panduan-simulasi.md)
+- [Persyaratan sistem](doc/persyaratan-sistem.md)
+- [Panduan simulasi](doc/panduan-simulasi.md)
+- [L298N dan kendali motor](doc/l298n-dan-kendali-motor.md)
+- [IMU dan ultrasonic](doc/imu-dan-ultrasonic.md)
+- [Wiring ESP32 dan komponen](doc/wiring-esp32-l298n.md)
+- [Firmware ESP32 dan micro-ROS](doc/firmware-esp32.md)
+- [Wi-Fi atau BLE](doc/koneksi-wireless.md)
 
-## Batasan versi sekarang
+## Batasan versi ini
 
-Gazebo menggunakan aktuasi differential-drive ideal; PWM, drop tegangan L298N, dan dinamika motor belum dimodelkan. Sensor dan odometri masih berada di Gazebo Transport karena bridge `ros_gz` belum tersedia di lingkungan ini. RViz2 menampilkan model/TF URDF, belum mengikuti pose Gazebo secara live. Sketch ESP32 tersedia sebagai prototipe, tetapi belum diverifikasi kompilasi pada board dan versi library target.
+- Gazebo memakai aktuasi differential drive ideal. PWM, tegangan jatuh L298N, dan dinamika motor belum dimodelkan.
+- Sensor dan odometri masih di Gazebo Transport karena `ros_gz` belum tersedia.
+- RViz2 menampilkan model dan TF, belum mengikuti posisi robot di Gazebo.
+- Firmware ESP32 belum dikompilasi dan diuji pada board fisik.

@@ -2,48 +2,40 @@
 
 ## Tujuan
 
-Workspace ini berisi tahap awal simulasi robot mobile berpenggerak empat roda. Target perangkat kerasnya adalah ESP32, motor DC melalui driver L298N, satu IMU MPU, dan satu sensor ultrasonic yang menghadap ke depan. Kendali nirkabel dan micro-ROS menjadi tahap integrasi perangkat keras berikutnya.
+Workspace ini adalah tahap awal robot mobile empat roda: simulasi di Gazebo lebih dulu, lalu hardware berbasis ESP32, driver L298N, satu IMU, dan satu ultrasonic menghadap depan. Komunikasi Wi-Fi dengan micro-ROS dipakai untuk menghubungkan robot ke ROS 2.
 
-## Komponen dan peran
+## Komponen dan perannya
 
 | Komponen | Peran |
 | --- | --- |
-| ESP32 | Menerima perintah kendali dan mengatur pin arah serta PWM motor. |
-| L298N | Mengubah sinyal arah dan PWM dari ESP32 menjadi kendali daya motor DC. |
-| IMU MPU | Mengukur percepatan dan kecepatan sudut; terutama dipakai untuk orientasi dan perubahan arah. |
-| Ultrasonic depan | Mengukur jarak ke benda di depan dan menjadi masukan untuk interlock gerak maju. |
-| Gazebo Sim | Menguji gerak robot, sensor, dan obstacle di lingkungan simulasi. |
-| RViz2 | Menampilkan model URDF dan TF robot. Pada setup sekarang tampilannya belum mengikuti pose Gazebo secara langsung. |
+| ESP32 | Menerima perintah, mengatur pin arah dan PWM motor, membaca sensor. |
+| L298N (2 modul) | Menyalurkan daya baterai ke motor sesuai sinyal arah dan PWM dari ESP32. |
+| IMU | Mengukur percepatan dan kecepatan sudut; dipakai untuk orientasi dan perubahan arah. |
+| Ultrasonic depan | Mengukur jarak ke benda di depan; dasar pengaman gerak maju. |
+| Gazebo Sim | Mensimulasikan gerak, sensor, dan obstacle. |
+| RViz2 | Menampilkan model URDF dan TF. Belum mengikuti posisi robot di Gazebo. |
 
-## Alur kendali simulasi saat ini
-
-```text
-Keyboard WASD
-    ├── perintah maju/mundur/belok
-    └── interlock berdasarkan ultrasonic depan
-              ↓
-       Gazebo Transport
-              ↓
-       DiffDrive Gazebo
-              ↓
-        Robot di Gazebo
-```
-
-Node WASD menerbitkan perintah aman ke `/safe_cmd_vel`. Plugin DiffDrive mengubahnya menjadi gerak roda simulasi. Jika jarak depan 0,55 m atau kurang, atau pembacaan sensor hilang/kedaluwarsa, perintah maju diubah menjadi berhenti. Mundur dan belok tetap diperbolehkan karena robot hanya memiliki satu sensor jarak yang menghadap ke depan.
-
-## Alur perangkat keras yang direncanakan
+## Alur kendali di simulasi
 
 ```text
-Remote / aplikasi
-       ↓ Wi-Fi
-micro-ROS agent ↔ ESP32
-                   ├── PWM + pin arah → L298N → empat motor
-                   ├── I2C ← IMU MPU
-                   └── GPIO trigger/echo ↔ ultrasonic
+Keyboard WASD ─► teleop_wasd.py ─► /safe_cmd_vel ─► DiffDrive Gazebo ─► robot
+                      ▲
+                      └── /ultrasonic/range (blokir maju bila dekat)
 ```
 
-Protokol, pin ESP32, bentuk pesan micro-ROS, dan model kendali perangkat keras belum ditetapkan di workspace ini. Skema tersebut adalah rancangan awal, bukan konfigurasi pin siap rakit.
+Skrip teleop membaca tombol, memeriksa jarak depan, lalu menerbitkan perintah ke `/safe_cmd_vel`. Plugin DiffDrive mengubahnya menjadi putaran roda. Bila jarak depan 0,55 m atau kurang, atau data sensor hilang atau kedaluwarsa, komponen maju diubah menjadi nol. Mundur dan belok tetap boleh karena sensor hanya menghadap depan, dan operator butuh cara untuk keluar dari jalan buntu.
+
+## Alur hardware
+
+```text
+Komputer ROS 2 + micro-ROS Agent ◄── Wi-Fi/UDP ──► ESP32
+                                                    ├── PWM + arah ─► L298N ─► 4 motor
+                                                    ├── I²C ◄─ IMU
+                                                    └── TRIG/ECHO ◄─► ultrasonic
+```
+
+Pin dan wiring contoh ada di [wiring-esp32-l298n.md](wiring-esp32-l298n.md), dan perilaku firmware di [firmware-esp32.md](firmware-esp32.md).
 
 ## Batasan keselamatan
 
-Interlock yang ada merupakan perilaku pada node teleop simulasi. Satu sensor depan tidak mendeteksi rintangan di sisi atau belakang robot. Untuk perangkat keras, keputusan berhenti harus dijalankan juga pada ESP32 dan perlu penanganan timeout sensor, batas jarak sensor, serta tombol berhenti yang sesuai.
+Pengaman pada teleop simulasi tidak otomatis berlaku di hardware. Di robot nyata, keputusan berhenti harus dijalankan di ESP32 dengan timeout perintah, timeout sensor, dan idealnya tombol stop fisik. Satu sensor depan tidak melihat samping dan belakang, jadi robot tetap perlu diawasi saat diuji.

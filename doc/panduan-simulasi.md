@@ -1,8 +1,8 @@
 # Panduan Menjalankan Simulasi
 
-## Persiapan dan build
+## Build
 
-Workspace ini menggunakan ROS 2 Humble dan Gazebo Sim.
+Workspace ini memakai ROS 2 Humble dan Gazebo Sim.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -11,13 +11,15 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-## Gazebo Sim
+Setiap terminal baru harus menjalankan dua perintah `source` sebelum memakai `ros2 launch` atau `ros2 run`.
+
+## Gazebo dan teleop
 
 ```bash
 ros2 launch even_robot_description simulation.launch.py
 ```
 
-World menampilkan robot di labirin berdinding statis dengan jalur berbelok. Jalankan teleop di terminal kedua:
+World berisi robot di labirin dengan dinding statis dan beberapa tikungan. Di terminal kedua, jalankan teleop:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -27,27 +29,23 @@ ros2 run even_robot_description teleop_wasd.py
 
 | Tombol | Fungsi |
 | --- | --- |
-| `W` | Maju; berhenti otomatis jika ultrasonic mendeteksi obstacle terlalu dekat. |
+| `W` | Maju (0,25 m/s). Diblokir bila ultrasonic mendeteksi benda terlalu dekat. |
 | `S` | Mundur. |
-| `A` / `D` | Belok kiri / kanan. |
+| `A` / `D` | Putar kiri / kanan (0,8 rad/s). |
 | `Space` / `X` | Berhenti. |
 | `Q` | Keluar dan mengirim perintah berhenti. |
 
-Perintah gerak bertahan sampai tombol lain ditekan. Interlock sensor hanya berlaku pada teleop WASD ini dan hanya untuk gerak maju.
+Perintah bertahan sampai tombol lain ditekan, jadi tekan `X` untuk berhenti. Fokus harus berada di terminal teleop. Pengaman hanya ada di teleop ini dan hanya untuk gerak maju.
 
 ## RViz2
 
-Jalankan di terminal lain:
-
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/even-robot/install/setup.bash
 ros2 launch even_robot_description rviz.launch.py
 ```
 
-RViz2 menampilkan model URDF, TF, dan GUI joint state. Karena `ros_gz` belum tersedia, RViz belum menerima pose/sensor live dari Gazebo. Gunakan Gazebo untuk melihat pose robot yang sedang bergerak.
+RViz2 menampilkan model URDF, TF, dan GUI joint state. Karena `ros_gz` belum tersedia, ia belum menerima posisi atau sensor dari Gazebo. Lihat gerak robot di jendela Gazebo.
 
-## Topic Gazebo yang berguna
+## Topic yang berguna
 
 ```bash
 gz topic -l
@@ -56,14 +54,14 @@ gz topic -e -t /ultrasonic/range
 gz topic -e -t /model/even_robot/odometry
 ```
 
-## Interlock ultrasonic
+## Pengaman ultrasonic
 
-Saat robot mendekati dinding, pembacaan `/ultrasonic/range` menurun. Pada jarak 0,55 m atau kurang, teleop memblokir perintah maju. Mundur dan belok tetap tersedia untuk membantu robot berpindah di lorong labirin; karena hanya satu ultrasonic depan, sisi dan belakang robot tidak terawasi.
+Saat robot mendekati dinding, nilai `/ultrasonic/range` mengecil. Pada 0,55 m atau kurang, teleop memblokir perintah maju. Mundur dan belok tetap boleh agar robot bisa keluar dari lorong, dan karena hanya ada satu sensor di depan, sisi dan belakang tidak terpantau.
 
-## Batasan versi ini
+## Batasan
 
-- Tidak ada bridge Gazebo ke ROS; data di atas menggunakan Gazebo Transport.
-- RViz2 belum menampilkan pose Gazebo secara live.
-- Simulasi roda ideal dan belum memodelkan PWM atau dinamika L298N.
+- Belum ada bridge Gazebo ke ROS; data memakai Gazebo Transport.
+- RViz2 belum menampilkan posisi live dari Gazebo.
+- Roda simulasi ideal; PWM dan dinamika L298N belum dimodelkan.
 - Satu ray ultrasonic hanya mengawasi arah depan.
-- Belum ada firmware ESP32, micro-ROS agent, atau konfigurasi pin hardware.
+- Firmware ESP32 tersedia sebagai prototipe, tetapi belum diuji di hardware fisik.

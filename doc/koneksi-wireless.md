@@ -1,47 +1,41 @@
 # Koneksi Wireless: Wi-Fi atau BLE?
 
-## Pilihan saat ini: Wi-Fi
+## Pilihan sekarang: Wi-Fi dengan micro-ROS
 
-Firmware prototipe memakai micro-ROS melalui UDP di Wi-Fi. Pilihan ini mengikuti rancangan awal yang ingin menghubungkan ESP32 ke ROS 2, sehingga komputer dapat mengirim `/cmd_vel` dan menerima topic sensor melalui micro-ROS Agent.
-
-Alurnya:
+Firmware prototipe memakai micro-ROS lewat UDP di Wi-Fi. Alasannya sederhana: tujuan proyek adalah menyambungkan ESP32 ke ROS 2, sehingga komputer bisa mengirim `/cmd_vel` dan menerima data sensor sebagai topic biasa lewat micro-ROS Agent.
 
 ```text
-Komputer ROS 2 ⇄ Wi-Fi/UDP ⇄ ESP32 dengan micro-ROS
-     │                              ├── PWM/arah → L298N → motor
-     └── micro-ROS Agent             ├── IMU MPU
-                                    └── ultrasonic
+Komputer ROS 2 + Agent ⇄ Wi-Fi/UDP ⇄ ESP32 ── motor, IMU, ultrasonic
 ```
 
-ESP32 dan komputer harus dapat saling menjangkau melalui jaringan. Firmware saat ini memakai IP komputer agent dan port UDP yang ditentukan di `firmware/esp32/secrets.h`.
+IP komputer agent dan port UDP diatur di `firmware/esp32/secrets.h`. ESP32 dan komputer harus berada di jaringan yang bisa saling menjangkau. Jaringan guest atau access point dengan client isolation biasanya memblokir ini.
 
-## Kapan Wi-Fi sesuai?
+## Kapan Wi-Fi cocok
 
-- Kendali akan memakai ROS 2 dan topic seperti `/cmd_vel`.
-- Komputer perlu menerima data IMU dan ultrasonic.
-- Robot akan dikembangkan untuk teleop, logging, visualisasi, atau integrasi ROS lain.
-- Jaringan Wi-Fi tersedia dan dapat menghubungkan ESP32 dengan komputer agent.
+- Kendali dan data memakai ROS 2 (`/cmd_vel`, `/imu/data`, dan sebagainya).
+- Komputer perlu logging, visualisasi, atau teleop.
+- Jaringan Wi-Fi tersedia.
 
-## Kapan BLE sesuai?
+## Kapan BLE cocok
 
-BLE cocok untuk kendali jarak dekat dan sederhana, misalnya ponsel mengirim tombol maju, mundur, kiri, dan kanan tanpa komputer ROS 2. BLE dapat mengurangi ketergantungan pada access point/router.
+BLE cocok untuk remote sederhana jarak dekat, misalnya ponsel yang mengirim tombol maju, mundur, kiri, kanan, tanpa router dan tanpa komputer ROS 2.
 
-Namun BLE tidak otomatis menggantikan transport micro-ROS UDP dalam firmware ini. Jika memilih BLE, perlu dibuat protokol BLE, misalnya layanan GATT dengan karakteristik untuk perintah dan telemetry. Firmware perlu membaca karakteristik tersebut, menerjemahkannya menjadi kendali motor, dan mengirim data sensor kembali melalui BLE. Aplikasi ponsel atau program komputer juga harus memakai protokol yang sama.
+Namun BLE tidak bisa langsung menggantikan micro-ROS UDP. Anda harus merancang protokolnya sendiri, misalnya layanan GATT dengan satu karakteristik perintah dan satu karakteristik telemetri. Firmware perlu menerjemahkan perintah itu ke motor dan mengirim data sensor balik, dan aplikasi ponsel harus memakai protokol yang sama.
 
-## Perbandingan ringkas
+## Perbandingan
 
-| Aspek | Wi-Fi + micro-ROS (sekarang) | BLE (alternatif) |
+| Aspek | Wi-Fi + micro-ROS (sekarang) | BLE |
 | --- | --- | --- |
-| Integrasi ROS 2 | Langsung melalui micro-ROS Agent | Perlu gateway/protokol BLE tersendiri |
-| Perintah | ROS topic, misalnya `/cmd_vel` | Karakteristik/command BLE yang dirancang sendiri |
-| Telemetry sensor | Dapat diterbitkan sebagai ROS topic | Harus dikemas dan ditafsirkan oleh aplikasi BLE |
-| Infrastruktur | Jaringan Wi-Fi yang dapat menjangkau agent | Koneksi BLE langsung ke ponsel/host |
-| Cocok untuk | Robot yang dikembangkan dalam ekosistem ROS | Remote sederhana jarak dekat |
+| Integrasi ROS 2 | Langsung lewat micro-ROS Agent | Butuh gateway atau protokol tersendiri |
+| Perintah | Topic ROS seperti `/cmd_vel` | Karakteristik BLE rancangan sendiri |
+| Data sensor | Terbit sebagai topic ROS | Harus dikemas dan dibaca aplikasi |
+| Infrastruktur | Jaringan Wi-Fi ke komputer agent | Koneksi langsung ke ponsel/host |
+| Cocok untuk | Pengembangan di ekosistem ROS | Remote sederhana jarak dekat |
 
-## Catatan keselamatan
+## Keselamatan
 
-Apa pun koneksi yang dipilih, kendali berhenti dasar sebaiknya berjalan lokal di ESP32. Firmware prototipe Wi-Fi saat ini menghentikan motor setelah 500 ms tanpa perintah dan memblokir gerak maju ketika ultrasonic depan dekat atau datanya kedaluwarsa. BLE tidak menggantikan kebutuhan timeout atau interlock lokal tersebut.
+Apa pun koneksinya, pengaman dasar harus berjalan di ESP32. Firmware Wi-Fi saat ini menghentikan motor setelah 500 ms tanpa perintah, dan memblokir gerak maju saat ultrasonic dekat atau datanya kedaluwarsa. BLE tidak menghapus kebutuhan akan timeout dan pengaman itu.
 
-## Jika ingin beralih ke BLE
+## Bila ingin beralih ke BLE
 
-Perubahan utamanya adalah mengganti transport micro-ROS UDP dengan program BLE GATT atau membuat gateway BLE-ke-ROS 2. Tentukan format perintah, batas kecepatan, timeout koneksi, dan format telemetry sebelum mengubah firmware. Koneksi BLE untuk remote sederhana dan koneksi Wi-Fi micro-ROS dapat juga dibuat sebagai mode terpisah, tetapi perlu diuji agar keduanya tidak mengirim perintah motor bersamaan.
+Ganti transport micro-ROS dengan layanan BLE GATT, atau buat gateway BLE ke ROS 2. Tentukan dulu format perintah, batas kecepatan, timeout koneksi, dan format telemetri. Kedua mode bisa dibuat berdampingan, tetapi harus diuji supaya tidak ada dua sumber yang mengirim perintah motor sekaligus.

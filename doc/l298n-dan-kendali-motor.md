@@ -1,37 +1,45 @@
 # L298N dan Kendali Motor Tanpa PID Kecepatan
 
-## Kendali dasar
+## Cara kerja satu kanal
 
-L298N adalah driver jembatan-H untuk mengatur arah putaran dan daya motor DC. ESP32 dapat mengatur dua masukan arah untuk setiap kanal motor dan sinyal enable ber-PWM untuk mengatur daya rata-rata. Empat motor dapat diatur sebagai dua sisi: motor kiri dan motor kanan.
+L298N adalah driver H-bridge. Tiap kanal membutuhkan dua pin arah (IN1, IN2) dan satu pin enable (EN) yang diberi PWM. Pin arah menentukan polaritas motor, pin enable menentukan seberapa besar daya yang lewat.
 
-Tabel logika umum satu kanal:
-
-| IN1 | IN2 | Enable/PWM | Hasil umum |
+| IN1 | IN2 | Enable / PWM | Hasil umum |
 | --- | --- | --- | --- |
-| LOW | LOW | LOW | Motor berhenti/coast, bergantung modul dan wiring. |
-| HIGH | LOW | PWM | Putaran satu arah dengan daya mengikuti duty cycle. |
-| LOW | HIGH | PWM | Putaran arah sebaliknya. |
-| HIGH | HIGH | apa saja | Rem elektrik pada banyak konfigurasi L298N. |
+| HIGH | LOW | PWM | Berputar satu arah, daya sesuai duty cycle. |
+| LOW | HIGH | PWM | Berputar ke arah sebaliknya. |
+| LOW | LOW | apa saja | Motor dilepas dan berhenti perlahan (coast). |
+| HIGH | HIGH | apa saja | Motor direm secara elektrik pada banyak modul. |
 
-Pastikan tabel aktual dengan datasheet modul, wiring, dan jenis motor. Jangan menghubungkan motor langsung ke pin ESP32. Satukan ground ESP32 dan driver, gunakan catu daya motor yang sesuai, dan jangan menganggap keluaran regulator modul cocok untuk memberi daya ESP32.
+Kebiasaan tiap modul bisa berbeda, jadi cek datasheet modul Anda. Aturan wajib: motor tidak boleh disambung langsung ke pin ESP32, ground ESP32 dan L298N harus disatukan, dan catu motor harus sesuai tegangan motor. Pin 5 V pada modul L298N bukan sumber yang tepat untuk menghidupkan ESP32.
 
-## Mengapa tidak ada PID kecepatan motor
+## Contoh PWM di firmware
 
-Tanpa encoder atau sensor kecepatan roda, ESP32 tidak mengetahui RPM aktual. PWM saja adalah kendali open-loop: duty cycle yang sama belum tentu menghasilkan kecepatan sama ketika beban, baterai, permukaan, atau motor berubah. Karena tidak ada pengukuran kecepatan sebagai umpan balik, PID kecepatan motor belum dapat dihitung dengan benar.
+Firmware memakai PWM 20 kHz, 8 bit (0–255), dengan `PWM_MIN_START = 55`. Artinya perintah sekecil apa pun yang tidak nol langsung diberi duty 55 supaya motor sempat berputar melawan gesekan gearbox. Pemetaannya:
 
-Ini tidak menghalangi pemakaian IMU. Kendali arah robot dapat memakai umpan balik yaw dari IMU untuk mengurangi perubahan arah yang tidak diinginkan. Kendali arah seperti itu berbeda dari PID RPM motor dan tetap perlu perhatian terhadap bias gyro serta drift. Versi awal dapat memakai kendali PWM sederhana dan koreksi arah yang dibatasi, lalu diuji bertahap.
+```text
+duty = 55 + |nilai| × (255 − 55)      nilai ∈ [−1, 1]
+```
 
-## Simulasi sekarang
+Nilai 0,5 menghasilkan duty 155, bukan 128. Angka 55 hanya titik awal; nilai sebenarnya harus diukur pada motor Anda.
 
-Gazebo menerima perintah gerak diferensial dan menggerakkan roda secara ideal. Simulasi belum memodelkan PWM ESP32, tegangan jatuh L298N, arus motor, dead zone, inersia listrik, atau variasi beban. Karena itu, keberhasilan gerak di Gazebo belum membuktikan nilai PWM perangkat keras sudah tepat.
+## Mengapa belum ada PID kecepatan
 
-## Tahap implementasi perangkat keras
+PID kecepatan menghitung koreksi dari selisih antara RPM target dan RPM terukur. Tanpa encoder, ESP32 tidak punya RPM terukur. PWM yang sama bisa menghasilkan kecepatan berbeda ketika baterai turun, beban bertambah, atau lantainya berubah, dan tidak ada yang melaporkannya ke pengendali. Menjalankan PID di kondisi ini sama saja menebak.
 
-1. Catat pin arah dan PWM untuk kanal kiri/kanan serta catu daya yang dipakai.
-2. Uji satu motor pada PWM rendah dan pastikan arah putarannya benar.
-3. Uji motor kiri dan kanan bersama, lalu ukur gerak lurus dan belok.
-4. Kalibrasi PWM minimum agar motor mulai berputar, tanpa menganggap nilainya sebagai RPM pasti.
-5. Tambahkan pembacaan IMU untuk orientasi dan logging yaw.
-6. Baru setelah arah dan pembacaan sensor stabil, tambahkan koreksi arah yang dibatasi.
+Ini tidak melarang pemakaian IMU. Yaw dari IMU bisa dipakai menjaga arah hadap, dan itu kendali yang berbeda dari PID RPM. Hati-hati dengan bias gyro dan drift. Versi awal sebaiknya cukup PWM sederhana, lalu koreksi arah ditambahkan bertahap dan dibatasi besarnya.
 
-Jangan menyebut kontrol tersebut sebagai kendali kecepatan tertutup sebelum ada sensor kecepatan roda.
+## Simulasi vs hardware
+
+Gazebo menggerakkan roda secara ideal. Ia belum memodelkan PWM ESP32, tegangan yang jatuh di L298N, arus motor, dead zone, atau variasi beban. Keberhasilan di Gazebo membuktikan logika perintahnya benar, tetapi belum membuktikan nilai PWM di hardware sudah pas.
+
+## Tahap uji hardware
+
+1. Catat pin arah, pin PWM, dan catu daya tiap kanal.
+2. Dengan roda terangkat, uji satu motor pada PWM rendah dan pastikan arah putarnya benar.
+3. Uji motor kiri dan kanan bersama, lalu ukur gerak lurus dan belok di lantai.
+4. Cari PWM minimum agar tiap motor mulai berputar. Ini nilai uji, bukan RPM.
+5. Aktifkan pembacaan IMU untuk mencatat yaw.
+6. Setelah arah dan pembacaan stabil, baru tambahkan koreksi arah yang dibatasi.
+
+Sebelum ada sensor kecepatan roda, jangan menyebut kendali ini kendali kecepatan tertutup.

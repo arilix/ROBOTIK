@@ -1,26 +1,23 @@
 # Firmware ESP32
 
-Sketch Arduino untuk ESP32 dengan micro-ROS Wi-Fi, dua L298N, IMU MPU dengan register kompatibel MPU6050, dan satu sensor ultrasonic trigger/echo.
+Sketch Arduino untuk ESP32 dengan micro-ROS lewat Wi-Fi, dua L298N, IMU berregister MPU6050, dan satu ultrasonic trigger/echo. Penjelasan cara kerjanya ada di [doc/firmware-esp32.md](../../doc/firmware-esp32.md).
 
 ## Asumsi
 
-- Arduino-ESP32 core 3.x (`ledcAttach` API).
-- Library `micro_ros_arduino` sudah dipasang dan dikonfigurasi untuk board ESP32.
-- IMU kompatibel register MPU6050, alamat I2C `0x68`.
-- Dua modul L298N dipakai agar tiap motor mendapat satu kanal H-bridge.
-- Perintah menggunakan `geometry_msgs/msg/Twist` pada `/cmd_vel`.
-
-Nama “MPU 4050” perlu dicocokkan dengan tulisan/chip pada modul. Firmware akan berhenti saat startup jika WHO_AM_I bukan `0x68`; protokol chip yang berbeda perlu driver yang sesuai.
+- Arduino-ESP32 core 3.x (API `ledcAttach`).
+- `micro_ros_arduino` sudah terpasang dan dikonfigurasi untuk board ESP32, dengan `geometry_msgs` dan `sensor_msgs`.
+- IMU kompatibel register MPU6050 di alamat I²C `0x68`. Nama "MPU 4050" di dokumen proyek perlu dicocokkan dengan tulisan pada chip. Jika WHO_AM_I bukan `0x68`, firmware berhenti saat startup, dan chip lain butuh driver sendiri.
+- Dua modul L298N, satu kanal per motor.
+- Perintah berupa `geometry_msgs/msg/Twist` pada `/cmd_vel`.
 
 ## Persiapan
 
-1. Pasang board package ESP32 dan library `micro_ros_arduino` yang sesuai.
+1. Pasang board package ESP32 dan library `micro_ros_arduino`.
 2. Buka `esp32_robot.ino` di Arduino IDE dan pilih board yang benar.
-3. Salin `secrets.h.example` menjadi `secrets.h`, lalu isi Wi-Fi dan IP komputer micro-ROS Agent.
-4. Pastikan library micro-ROS menyertakan `geometry_msgs` dan `sensor_msgs`.
-5. Upload firmware. Saat startup gyro dikalibrasi sekitar 1,2 detik; robot harus diam.
+3. Salin `secrets.h.example` menjadi `secrets.h`, isi Wi-Fi dan IP komputer agent.
+4. Upload. Saat startup, gyro dikalibrasi sekitar 1,2 detik, jadi robot harus diam.
 
-Firmware ini belum dikompilasi ke board fisik karena tipe board serta versi library micro-ROS belum ditentukan. Periksa kecocokan API dan konfigurasi library sebelum upload.
+Firmware belum pernah dikompilasi di board fisik, jadi periksa kecocokan API dan konfigurasi library sebelum upload.
 
 ## Pin map contoh
 
@@ -33,22 +30,14 @@ Firmware ini belum dikompilasi ke board fisik karena tipe board serta versi libr
 | Motor kanan depan EN / IN1 / IN2 | 32 / 33 / 18 |
 | Motor kanan belakang EN / IN1 / IN2 | 19 / 23 / 13 |
 
-Pin tersebut contoh, bukan pin wajib. Cocokkan dengan board dan ubah struct motor/konstanta di awal sketch. Hindari pin strapping/flash yang bermasalah. Lepas jumper ENA/ENB agar pin enable L298N menerima PWM.
+Ini pin contoh. Sesuaikan dengan board Anda lewat struct motor dan konstanta di awal sketch, dan hindari pin strapping atau pin flash. Lepas jumper ENA/ENB agar enable L298N menerima PWM. Wiring lengkap ada di [doc/wiring-esp32-l298n.md](../../doc/wiring-esp32-l298n.md). Intinya:
 
-## Wiring penting
+- satukan semua ground,
+- daya motor dari baterai sendiri, bukan dari ESP32,
+- ECHO 5 V diturunkan ke 3,3 V sebelum GPIO 35,
+- uji arah motor dengan roda terangkat, dan ubah `invert=true` bila arahnya terbalik.
 
-Lihat diagram dan pemetaan kabel lengkap di [dokumen wiring ESP32/L298N](../../doc/wiring-esp32-l298n.md).
-
-- Gunakan dua L298N, satu kanal untuk setiap motor. Pastikan arus stall motor dan panas masih sesuai rating driver.
-- Satukan ground ESP32, L298N, catu motor, IMU, dan ultrasonic.
-- Motor memakai catu daya motor tersendiri; jangan ambil daya motor dari pin ESP32.
-- GPIO ESP32 bekerja pada logika 3,3 V. Echo HC-SR04 bisa 5 V; pasang pembagi tegangan/level shifter sebelum GPIO 35.
-- Periksa tegangan modul IMU sebelum menghubungkan SDA/SCL.
-- Uji arah motor dengan roda terangkat dan daya rendah. Ubah `invert=true` jika arah mekanik motor terbalik.
-
-## Jalankan agent dan kendali
-
-Di komputer ROS 2 yang dapat dijangkau melalui Wi-Fi:
+## Menjalankan
 
 ```bash
 ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
@@ -58,25 +47,26 @@ ros2 topic pub /cmd_vel geometry_msgs/msg/Twist \
 
 Topic firmware:
 
-- Subscriber `/cmd_vel` — linear `x` dan angular `z`.
-- Publisher `/imu/data` — percepatan, kecepatan sudut, dan orientasi.
-- Publisher `/ultrasonic/range` — `sensor_msgs/msg/Range`.
+- Subscriber `/cmd_vel`: `linear.x` dan `angular.z`.
+- Publisher `/imu/data`: percepatan, kecepatan sudut, orientasi.
+- Publisher `/ultrasonic/range`: `sensor_msgs/msg/Range`.
 
 ## Perilaku dan batasan
 
-- Kendali motor open-loop PWM; tidak ada encoder dan tidak ada PID kecepatan roda.
-- Mapping awal membatasi linear ±0,35 m/s dan angular ±1,2 rad/s. PWM minimum awal 55/255; nilai ini perlu dikalibrasi pada chassis nyata.
-- Motor berhenti setelah 500 ms tanpa perintah baru.
-- Perintah maju diblokir jika jarak ultrasonic ≤0,55 m atau data range kedaluwarsa. Satu sensor depan tidak melindungi arah samping/belakang.
-- Roll/pitch memakai complementary filter sederhana. Yaw dari integrasi gyro akan drift; IMU tidak mengukur posisi X/Y absolut.
-- Pembacaan tanpa echo dianggap jarak maksimum. Sensor rusak dan tidak adanya pantulan belum dapat dibedakan dengan baik oleh antarmuka trigger/echo sederhana.
-- `pulseIn` dapat menahan loop hingga 25 ms. Ini firmware prototipe, bukan sistem keselamatan final.
+- Open-loop PWM: tidak ada encoder dan tidak ada PID kecepatan.
+- Batas linear ±0,35 m/s dan angular ±1,2 rad/s. PWM minimum awal 55/255, dan perlu dikalibrasi pada chassis nyata.
+- Motor berhenti setelah 500 ms tanpa perintah.
+- Gerak maju diblokir bila jarak ≤ 0,55 m atau data range kedaluwarsa. Samping dan belakang tidak terlindungi.
+- Roll/pitch dari complementary filter, yaw dari integrasi gyro sehingga drift. IMU tidak memberi posisi X/Y.
+- Bila tidak ada echo, jarak dianggap maksimum. Sensor rusak dan tidak ada pantulan belum bisa dibedakan.
+- `pulseIn` bisa menahan loop sampai 25 ms.
+- Ini prototipe, bukan sistem keselamatan final.
 
 ## Urutan uji
 
-1. Roda terangkat dan motor tanpa beban; periksa kalibrasi IMU dan koneksi agent.
-2. Periksa topic `/imu/data` serta `/ultrasonic/range`.
-3. Uji motor satu per satu dengan PWM rendah dan pastikan arah benar.
-4. Hentikan publisher `/cmd_vel` dan pastikan timeout mematikan motor.
-5. Uji interlock dengan obstacle lunak di depan sensor.
-6. Baru uji di lantai pada kecepatan rendah dengan akses mudah ke pemutus daya.
+1. Roda terangkat, tanpa beban: cek kalibrasi IMU dan koneksi agent.
+2. Cek topic `/imu/data` dan `/ultrasonic/range`.
+3. Uji motor satu per satu pada PWM rendah, pastikan arahnya benar.
+4. Hentikan publisher `/cmd_vel` dan pastikan motor mati.
+5. Uji pengaman dengan benda lunak di depan sensor.
+6. Baru uji di lantai pada kecepatan rendah, dengan pemutus daya mudah dijangkau.
