@@ -56,6 +56,8 @@ Pada odometri, posisi ada di `pose.position.x` dan `pose.position.y`.
 
 ## Dokumentasi
 
+- [Modul pembelajaran robot mobile (PDF)](doc/modul-robot-mobile.pdf)
+- [Modul pembelajaran robot mobile (DOCX)](doc/modul-robot-mobile.docx)
 - [Persyaratan sistem](doc/persyaratan-sistem.md)
 - [Wiring ESP32 dan komponen](doc/wiring-esp32-l298n.md)
 - [Pengenalan dan materi dasar](doc/pengenalan-dan-materi-dasar.md)
